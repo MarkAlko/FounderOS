@@ -43,6 +43,8 @@ import { presentBots, readBotsSnapshot } from '@/lib/bots-snapshot';
 import { botStatusRank, botsBadgeText, BOT_STATUS_LABEL } from '@/lib/bots-labels';
 import { readCalendarSnapshot } from '@/lib/office-snapshots';
 import { CalendarWindow } from '@/components/snapshots/CalendarWindow';
+import { computeAlerts, loadSnapshots } from '@/lib/health';
+import type { HealthAlert } from '@/lib/health';
 import { previewSandboxTasks, sandboxSpeed } from '@/lib/home-sandbox';
 
 // The operator console in the Example-6 skin (Control AI dashboard) — the
@@ -325,6 +327,36 @@ function DoneTodayCard({ done }: { done: DoneToday }) {
   );
 }
 
+function HomeAlerts({ alerts }: { alerts: HealthAlert[] }) {
+  return (
+    <section className="mb-4 rounded-lg border p-4" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }} data-home-alerts="">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="text-[13px] font-medium" style={{ color: 'var(--text)' }}>
+          התראות
+        </h2>
+        <Link href="/alerts" className="text-[12px]" style={{ color: 'var(--text-2)' }}>
+          כל ההתראות
+        </Link>
+      </div>
+      {alerts.length === 0 ? (
+        <p className="text-[12.5px]" style={{ color: 'var(--text-3)' }}>
+          אין התראות
+        </p>
+      ) : (
+        <ul className="space-y-1.5">
+          {alerts.map((alert) => (
+            <li key={alert.id} className="text-[12.5px]" style={{ color: 'var(--text-2)' }}>
+              <span style={{ color: 'var(--text)' }}>{alert.name}</span>
+              {' · '}
+              {alert.reason}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export async function Home6Console() {
   const locale = await getLocale();
   const db = getDb();
@@ -365,6 +397,7 @@ export async function Home6Console() {
   const snapView = snap ? snapshotReads(snap) : null;
   const botsSnap = readBotsSnapshot();
   const calendarSnap = readCalendarSnapshot();
+  const topAlerts = computeAlerts(loadSnapshots(), new Date()).slice(0, 5);
   const bots = botsSnap ? presentBots(botsSnap) : null;
   const botActive = bots?.filter((bot) => bot.status === 'active').length ?? 0;
   const rankedBots = bots ? [...bots].sort((a, b) => botStatusRank(a.status) - botStatusRank(b.status)) : [];
@@ -572,6 +605,7 @@ export async function Home6Console() {
           </p>
         )}
         {calendarSnap && <CalendarWindow generatedAt={calendarSnap.generatedAt} events={calendarSnap.events} />}
+        <HomeAlerts alerts={topAlerts} />
         {snapView?.finance && <MondayFinancePanel summary={snapView.finance} />}
         <HomeG data={data} />
       </>
@@ -631,6 +665,7 @@ export async function Home6Console() {
               </p>
             )}
             {calendarSnap && <CalendarWindow generatedAt={calendarSnap.generatedAt} events={calendarSnap.events} />}
+            <HomeAlerts alerts={topAlerts} />
             <div className="h6-kpis">
               {kpis.map((k) => {
                 const full = formatFull(k.value);

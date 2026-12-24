@@ -131,6 +131,8 @@ const SURFACE_ICON: Record<string, string> = {
   '/': 'home',
   '/wizard': 'wand-2',
   '/inbox': 'message-square',
+  '/health': 'activity',
+  '/alerts': 'bell',
   '/funnel': 'filter',
   '/brand-deals': 'handshake',
   '/workflows': 'workflow',

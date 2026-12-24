@@ -89,7 +89,7 @@ function paintedWidth(fallback: number): number {
   }
 }
 
-export function Sidebar({ brand, ui = 'classic', off = [], locale = 'en' }: { brand: BrandMark; ui?: UiStyle; /** modules switched off in Settings (lib/modules.ts) */ off?: string[]; locale?: Locale }) {
+export function Sidebar({ brand, ui = 'classic', off = [], locale = 'en', alertCount = 0 }: { brand: BrandMark; ui?: UiStyle; /** modules switched off in Settings (lib/modules.ts) */ off?: string[]; locale?: Locale; alertCount?: number }) {
   const g = useUiStyle(ui) === 'glados';
   // Bennett Legacy: FounderOS's lockup and footer strip; the same DOM and behaviour otherwise
   const legacy = useUiStyle(ui) === 'legacy';
@@ -454,6 +454,11 @@ export function Sidebar({ brand, ui = 'classic', off = [], locale = 'en' }: { br
                       <Icon aria-hidden className="os-nav-icon h-4 w-4 shrink-0" strokeWidth={1.5} />
                       <span className="os-nav-label min-w-0 truncate">{text}</span>
                       {href === '/inbox' && digestUnread && <span className="os-nav-unread" data-unread-dot role="img" aria-label="תקציר בוקר שלא נקרא" />}
+                      {href === '/alerts' && alertCount > 0 && (
+                        <span className="os-nav-unread" data-alert-count="" aria-label={`${alertCount.toLocaleString('he-IL')} התראות`}>
+                          {alertCount.toLocaleString('he-IL')}
+                        </span>
+                      )}
                     </Link>
                   );
                 })}

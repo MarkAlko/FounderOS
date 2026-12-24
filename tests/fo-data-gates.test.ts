@@ -67,6 +67,7 @@ describe('GLADOS_WRITES and GLADOS_CRON', () => {
 describe('push endpoints: the middleware lets exactly these through, the route checks the token', () => {
   test('TOKEN_PATHS are open to the middleware; nothing else new is', () => {
     expect([...TOKEN_PATHS].sort()).toEqual([
+      '/api/briefing',
       '/api/plaud/ingest',
       '/api/snapshot/bots',
       '/api/snapshot/calendar',

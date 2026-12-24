@@ -43,6 +43,8 @@ export const SnapshotLeadSchema = z
     company: text,
     createdAt: stamp,
     updatedAt: stamp,
+    /** Optional. When the relay omits it, alerts fall back to updatedAt. */
+    statusChangedAt: stamp.optional(),
   })
   .strict();
 
