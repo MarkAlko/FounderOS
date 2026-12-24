@@ -49,7 +49,7 @@ describe('bare /login (H37)', () => {
   });
 
   test('every piece of shell chrome in the root layout sits inside ShellOnly', () => {
-    for (const tag of ['<Sidebar ', '<Topbar ', '<CommandPalette ', '<ConductorPanel ']) {
+    for (const tag of ['<MrkSidebar ', '<MrkTopbar ', '<CommandPalette ', '<MrkBottomBar ']) {
       const at = LAYOUT.indexOf(tag);
       expect(at, tag).toBeGreaterThan(-1);
       const open = LAYOUT.lastIndexOf('<ShellOnly>', at);

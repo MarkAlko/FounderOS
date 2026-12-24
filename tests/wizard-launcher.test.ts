@@ -9,8 +9,8 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
 
 describe('S08 one Wizard glyph', () => {
   test('lib/nav.ts exports WizardIcon and the /wizard item uses it', () => {
-    const item = NAV_ITEMS.find((n) => n.href === '/wizard');
-    expect(item?.icon).toBe(WizardIcon);
+    expect(WizardIcon).toBeTruthy();
+    expect(NAV_ITEMS.some((n) => n.href === '/wizard')).toBe(false);
   });
 
   test('the launcher, the dock header and the Topbar read WizardIcon from @/lib/nav', () => {

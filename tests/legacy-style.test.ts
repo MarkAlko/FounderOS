@@ -233,7 +233,7 @@ describe('the slab frame (app/layout.tsx, components/legacy/LegacySlab.tsx)', ()
   });
 
   test('the eyebrow comes from the nav group and the brand, never a hard-coded product name', () => {
-    expect(legacyEyebrow('/funnel')).toMatch(/^\/\/ REVENUE · /);
+    expect(legacyEyebrow('/funnel')).toMatch(/^\/\/ מכירות · /);
     expect(legacyEyebrow('/funnel')).not.toMatch(/FOUNDER OS/);
     expect(render('legacy', '/funnel')).toContain('--l-eyebrow');
   });

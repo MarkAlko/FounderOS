@@ -182,11 +182,9 @@ describe('trees render every state', () => {
 });
 
 describe('contract', () => {
-  test('nav: Chats sits in Workforce right after Agents', async () => {
-    const { NAV_ORDER, groupOf, NAV_ITEMS } = await import('@/lib/nav');
-    expect(NAV_ORDER.indexOf('/chats')).toBe(NAV_ORDER.indexOf('/agents') + 1);
-    expect(groupOf('/chats')?.id).toBe('workforce');
-    expect(NAV_ITEMS.find((i) => i.href === '/chats')?.label).toBe('Chats');
+  test('nav: Chats stays a route and is hidden from the MRK sidebar', async () => {
+    const { NAV_ORDER } = await import('@/lib/nav');
+    expect(NAV_ORDER).not.toContain('/chats');
   });
 
   test('G_READY lists /chats with files that exist', async () => {

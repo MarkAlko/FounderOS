@@ -10,6 +10,9 @@ import { FinancesG } from './FinancesG';
 import { loadMonday } from '@/lib/connectors/monday';
 import { MondayFinancePanel, MondaySnapshotBadge } from '@/components/live/LivePanels';
 import { readMondaySnapshot, snapshotReads } from '@/lib/monday-snapshot';
+import { Screen, Kpi, KpiRow, Details, Missing } from '@/components/mrk/Screen';
+import { formatCompactHe } from '@/lib/he-format';
+import { readFinanceSnapshot } from '@/lib/management-snapshots';
 import { getAppearance } from '@/lib/appearance-server';
 import { treeFor } from '@/lib/appearance';
 import { isFilming } from '@/lib/demo-mode';
@@ -34,13 +37,29 @@ async function FinancesPage(query?: { searchParams?: { sample?: string } }): Pro
 async function FinancesPage(query: { searchParams?: Promise<{ sample?: string }> }): Promise<React.ReactNode>;
 async function FinancesPage(query?: { searchParams?: { sample?: string } | Promise<{ sample?: string }> }): Promise<React.ReactNode> {
   const snap = readMondaySnapshot();
-  if (snap) {
-    const reads = snapshotReads(snap);
+  const money = readFinanceSnapshot();
+  if (snap || money) {
+    const reads = snap ? snapshotReads(snap) : null;
+    const openQuotes = (snap?.quotes ?? []).filter((quote) => !/won|נסגר|lost|הפסד/i.test(quote.status));
+    const quoteTotal = openQuotes.reduce((sum, quote) => sum + quote.amount, 0);
     return (
-      <>
-        <MondaySnapshotBadge generatedAt={snap.generatedAt} />
-        {reads.finance && <MondayFinancePanel summary={reads.finance} />}
-      </>
+      <Screen title="כסף" summary="סיכום הכסף שנקלט: הצעות פתוחות, גבייה, ויתרות כשיש להן תאריך עדכני.">
+        <KpiRow>
+          <Kpi label="הצעות פתוחות" value={snap ? formatCompactHe(quoteTotal) : 'אין נתון'} compare="סכום ההצעות שעדיין לא נסגרו" href="/quotes" />
+          <Kpi
+            label="בקשות גבייה"
+            value={money?.receivables ? money.receivables.summary.openCount.toLocaleString('he-IL') : 'אין נתון'}
+            compare={money?.receivables && money.receivables.summary.openWithAmount === 0 ? 'חסרים סכומים בבקשות הגבייה' : 'בקשות פתוחות'}
+            href="/collections"
+          />
+          <Kpi label="תזרים" value="לפרטים" compare="תחזית 13 שבועות" href="/cashflow" />
+        </KpiRow>
+        {!snap && !money && <Missing text="אין עדיין נתוני כסף." />}
+        <Details>
+          {snap && <MondaySnapshotBadge generatedAt={snap.generatedAt} />}
+          {reads?.finance && <MondayFinancePanel summary={reads.finance} />}
+        </Details>
+      </Screen>
     );
   }
   const searchParams = await query?.searchParams;
@@ -178,10 +197,12 @@ async function FinancesPage(query?: { searchParams?: { sample?: string } | Promi
   const monday = await loadMonday().catch(() => null);
   const body = treeFor(await getAppearance(), '/finances') === 'glados' ? <FinancesG {...props} /> : <FinancesClient {...props} />;
   return (
-    <>
-      {monday?.finance && <MondayFinancePanel summary={monday.finance} />}
-      {body}
-    </>
+    <Screen title="כסף" summary="סיכום הכסף של העסק. המספרים באים רק ממקור שמחובר באמת.">
+      <Details>
+        {monday?.finance && <MondayFinancePanel summary={monday.finance} />}
+        {body}
+      </Details>
+    </Screen>
   );
 }
 export default FinancesPage;

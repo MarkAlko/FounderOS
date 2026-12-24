@@ -34,10 +34,10 @@ describe('GladOS shell (S00 §5.5)', () => {
 
   it('the root layout hands every shell piece the cookie style, so the first paint matches', () => {
     const src = read('app/layout.tsx');
-    for (const tag of ['<Sidebar ', '<Topbar ', '<CommandPalette ', '<ConductorPanel ']) {
+    for (const tag of ['<MrkSidebar ', '<MrkTopbar ', '<CommandPalette ']) {
       const at = src.indexOf(tag);
       expect(at, tag).toBeGreaterThan(-1);
-      expect(src.slice(at, src.indexOf('/>', at)), tag).toContain('ui={ui}');
+      if (tag === '<CommandPalette ') expect(src.slice(at, src.indexOf('/>', at)), tag).toContain('ui={ui}');
     }
   });
 

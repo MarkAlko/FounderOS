@@ -190,11 +190,9 @@ describe('trading wiring and house rules', () => {
   const c = read('components/trading/TradingClassic.tsx');
   const page = read('app/trading/page.tsx');
 
-  test('nav: Revenue, after Finances, Trading with CandlestickChart', () => {
-    const i = NAV_ITEMS.findIndex((n) => n.href === '/trading');
-    expect(NAV_ITEMS[i - 1].href).toBe('/finances');
-    expect(NAV_ITEMS[i].label).toBe('Trading');
-    expect(read('lib/nav.ts')).toMatch(/href: '\/trading', label: 'Trading', icon: CandlestickChart/);
+  test('nav: Trading stays a route and is hidden from the MRK sidebar', () => {
+    expect(NAV_ITEMS.some((n) => n.href === '/trading')).toBe(false);
+    expect(read('app/trading/page.tsx').length).toBeGreaterThan(0);
   });
 
   test('one build, trees only render; registered for the guard', () => {

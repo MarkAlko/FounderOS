@@ -229,7 +229,7 @@ describe('/usage trees', () => {
   });
 
   test('route is in the nav after Connections and in G_READY with its tree file', () => {
-    expect(NAV_ORDER.indexOf('/usage')).toBe(NAV_ORDER.indexOf('/integrations') + 1);
+    expect(NAV_ORDER).not.toContain('/usage');
     expect(G_READY).toContain('/usage');
     expect(G_TREE_FILES['/usage']).toEqual(['components/usage/UsageG.tsx']);
   });
