@@ -29,7 +29,11 @@ describe('ממשק MRK', () => {
     const pages = [
       await renderPage(() => import('@/app/page')),
       await renderPage(() => import('@/app/alerts/page')),
-      await renderPage(() => import('@/app/cashflow/page')),
+      await (async () => {
+        const Page = (await import('@/app/cashflow/page')).default;
+        const node = await Page({ searchParams: Promise.resolve({}) });
+        return renderToStaticMarkup(node as ReactElement);
+      })(),
       await renderPage(() => import('@/app/quotes/page')),
       await renderPage(() => import('@/app/ask/page')),
     ];
