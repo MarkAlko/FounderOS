@@ -8,6 +8,7 @@ import type { MondaySnapshot } from '@/lib/monday-snapshot';
 import { readMondaySnapshot } from '@/lib/monday-snapshot';
 import type { CalendarSnapshot, InboxSnapshot } from '@/lib/office-snapshots';
 import { readCalendarSnapshot, readInboxSnapshot } from '@/lib/office-snapshots';
+import { readCampaignsSnapshot } from '@/lib/management-snapshots';
 import { HEALTH_THRESHOLDS, worseWhenHigh, worseWhenLow, type HealthState } from '@/lib/health-thresholds';
 import { redactPii } from '@/lib/pii';
 import { jerusalemDay } from '@/lib/snapshot-copy';
@@ -20,6 +21,7 @@ export type SnapshotBundle = {
   bots: BotsSnapshot | null;
   calendar: CalendarSnapshot | null;
   inbox: InboxSnapshot | null;
+  campaigns: ReturnType<typeof readCampaignsSnapshot>;
 };
 
 export type AlertSeverity = 'high' | 'medium' | 'low';
@@ -44,6 +46,7 @@ export type HealthReport = {
   inbox: { unread: number; important: number; state: HealthState | 'missing' };
   calendar: { meetingsThisWeek: number; state: HealthState | 'missing' };
   bots: { active: number; idle: number; unknown: number; state: HealthState | 'missing' };
+  campaigns: { leads: number; spend: number; state: HealthState | 'missing' };
   alerts: HealthAlert[];
 };
 
@@ -53,6 +56,7 @@ export function loadSnapshots(): SnapshotBundle {
     bots: readBotsSnapshot(),
     calendar: readCalendarSnapshot(),
     inbox: readInboxSnapshot(),
+    campaigns: readCampaignsSnapshot(),
   };
 }
 
@@ -234,6 +238,7 @@ export function computeHealth(bundle: SnapshotBundle, now: Date): HealthReport {
   if (!bundle.bots) missing.push('bots');
   if (!bundle.calendar) missing.push('calendar');
   if (!bundle.inbox) missing.push('inbox');
+  if (!bundle.campaigns) missing.push('campaigns');
 
   const quotes = bundle.monday?.quotes ?? [];
   const open = quotes.filter((quote) => !won(quote.status) && !lost(quote.status)).length;
@@ -336,6 +341,11 @@ export function computeHealth(bundle: SnapshotBundle, now: Date): HealthReport {
       unknown,
       state: !bundle.bots ? 'missing' : bots.length > 0 && active < HEALTH_THRESHOLDS.botsActive.green ? 'red' : idle > active ? 'yellow' : 'green',
     },
+    campaigns: {
+      leads: (bundle.campaigns?.campaigns ?? []).reduce((sum, campaign) => sum + campaign.leads, 0),
+      spend: (bundle.campaigns?.campaigns ?? []).reduce((sum, campaign) => sum + campaign.spend, 0),
+      state: !bundle.campaigns ? 'missing' : 'green',
+    },
     alerts: computeAlerts(bundle, now),
   };
 }
@@ -354,6 +364,7 @@ export function briefingPayload(now = new Date()) {
       inbox: report.inbox,
       calendar: report.calendar,
       bots: report.bots,
+      campaigns: report.campaigns,
     },
     alertCount: report.alerts.length,
     alerts: report.alerts.slice(0, 5),

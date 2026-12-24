@@ -163,6 +163,7 @@ const SURFACE_ICON: Record<string, string> = {
   '/collections': 'wallet',
   '/profitability': 'wallet',
   '/quotes': 'handshake',
+  '/campaigns': 'handshake',
   '/projects': 'list-checks',
   '/risk': 'activity',
   '/calendar': 'list',

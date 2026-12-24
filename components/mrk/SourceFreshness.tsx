@@ -11,6 +11,7 @@ const LABEL: Record<string, string> = {
   whatsapp: 'וואטסאפ',
   sumit: 'הצעות',
   finance: 'כסף',
+  campaigns: 'קמפיינים',
 };
 
 export function SourceFreshness({ ids }: { ids: string[] }) {

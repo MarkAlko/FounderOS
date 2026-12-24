@@ -36,6 +36,7 @@ describe('ממשק MRK', () => {
       })(),
       await renderPage(() => import('@/app/quotes/page')),
       await renderPage(() => import('@/app/ask/page')),
+      await renderPage(() => import('@/app/campaigns/page')),
     ];
     for (const html of pages) {
       const words = visibleText(html).match(LATIN) ?? [];

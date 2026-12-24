@@ -24,6 +24,7 @@ describe('trial isolation', () => {
     expect(trialBlockReason('/api/snapshot/whatsapp', 'POST')).toBeNull();
     expect(trialBlockReason('/api/snapshot/sumit', 'POST')).toBeNull();
     expect(trialBlockReason('/api/snapshot/finance', 'POST')).toBeNull();
+    expect(trialBlockReason('/api/snapshot/campaigns', 'POST')).toBeNull();
   });
 
   test('a signed-in trial cannot send, run tools, write keys, or read operator files', () => {

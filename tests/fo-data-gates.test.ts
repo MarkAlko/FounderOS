@@ -72,6 +72,7 @@ describe('push endpoints: the middleware lets exactly these through, the route c
       '/api/plaud/ingest',
       '/api/snapshot/bots',
       '/api/snapshot/calendar',
+      '/api/snapshot/campaigns',
       '/api/snapshot/finance',
       '/api/snapshot/inbox',
       '/api/snapshot/knowledge',

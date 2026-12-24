@@ -1,5 +1,5 @@
 import { readBotsSnapshot } from '@/lib/bots-snapshot';
-import { readFinanceSnapshot, readSumitSnapshot, readTimelessSnapshot, readWhatsappSnapshot } from '@/lib/management-snapshots';
+import { readCampaignsSnapshot, readFinanceSnapshot, readSumitSnapshot, readTimelessSnapshot, readWhatsappSnapshot } from '@/lib/management-snapshots';
 import { readMondaySnapshot, snapshotReadDir } from '@/lib/monday-snapshot';
 import { readCalendarSnapshot, readInboxSnapshot, readKnowledgeSnapshot } from '@/lib/office-snapshots';
 
@@ -20,6 +20,7 @@ export function sourceStatuses(): SourceStatus[] {
   const whatsapp = readWhatsappSnapshot();
   const sumit = readSumitSnapshot();
   const finance = readFinanceSnapshot();
+  const campaigns = readCampaignsSnapshot();
   return [
     { id: 'monday', present: Boolean(monday), updatedAt: monday?.generatedAt ?? null, rows: (monday?.tasks.length ?? 0) + (monday?.leads.length ?? 0) + (monday?.quotes.length ?? 0) },
     { id: 'bots', present: Boolean(bots), updatedAt: bots?.generatedAt ?? null, rows: bots?.bots.length ?? 0 },
@@ -30,6 +31,7 @@ export function sourceStatuses(): SourceStatus[] {
     { id: 'whatsapp', present: Boolean(whatsapp), updatedAt: whatsapp?.generatedAt ?? null, rows: whatsapp?.items.length ?? 0 },
     { id: 'sumit', present: Boolean(sumit), updatedAt: sumit?.generatedAt ?? null, rows: sumit?.quotes.length ?? 0 },
     { id: 'finance', present: Boolean(finance), updatedAt: finance?.bankBalances?.generatedAt ?? finance?.receivables?.generatedAt ?? null, rows: (finance?.bankBalances?.accounts.length ?? 0) + (finance?.receivables?.items.length ?? 0) },
+    { id: 'campaigns', present: Boolean(campaigns), updatedAt: campaigns?.generatedAt ?? null, rows: campaigns?.campaigns.length ?? 0 },
   ];
 }
 
@@ -41,6 +43,7 @@ const PAGE_SOURCES: Record<string, string[]> = {
   '/finances': ['monday', 'finance'],
   '/quotes': ['monday', 'sumit'],
   '/funnel': ['monday'],
+  '/campaigns': ['campaigns', 'monday'],
   '/projects': ['finance', 'monday', 'timeless', 'whatsapp'],
   '/risk': ['finance', 'monday', 'whatsapp'],
   '/tasks': ['monday'],

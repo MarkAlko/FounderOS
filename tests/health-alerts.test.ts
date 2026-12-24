@@ -19,7 +19,7 @@ function monday(partial: Partial<MondaySnapshot> = {}): MondaySnapshot {
   };
 }
 
-const empty: SnapshotBundle = { monday: null, bots: null, calendar: null, inbox: null };
+const empty: SnapshotBundle = { monday: null, bots: null, calendar: null, inbox: null, campaigns: null };
 
 describe('alert rules', () => {
   test('a quote untouched for 7 days alerts, and 6 days does not', () => {
@@ -223,6 +223,7 @@ describe('health metrics', () => {
       bots: null,
       calendar: null,
       inbox: null,
+      campaigns: null,
     }, now);
     expect(report.quotes.conversion).toBe(50);
     expect(report.quotes.open).toBe(1);

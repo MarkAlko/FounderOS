@@ -250,6 +250,40 @@ export const OutflowsSchema = z
   })
   .strict();
 
+export const CampaignsSnapshotSchema = z
+  .object({
+    generatedAt: isoTs,
+    source: short,
+    campaigns: z
+      .array(
+        z
+          .object({
+            id,
+            name: short,
+            platform: z.enum(['meta', 'google', 'tiktok', 'other']),
+            company: z.enum(['מ.ר.ק ביצוע', 'סופרווד ישראל', 'דגל העתיד', 'other']),
+            status: short,
+            startDate: isoDate.nullable(),
+            endDate: isoDate.nullable(),
+            budget: money.nullable(),
+            spend: money,
+            impressions: z.number().int().nonnegative(),
+            clicks: z.number().int().nonnegative(),
+            leads: z.number().int().nonnegative(),
+            costPerLead: money.nullable(),
+            wonDeals: z.number().int().nonnegative().nullable(),
+            revenue: money.nullable(),
+            updatedAt: isoTs,
+            source: short,
+          })
+          .strict(),
+      )
+      .max(5000),
+  })
+  .strict();
+
+export type CampaignsSnapshot = z.infer<typeof CampaignsSnapshotSchema>;
+
 export const FinanceIngestSchema = z
   .object({
     bankBalances: BankBalancesSchema.optional(),
@@ -340,6 +374,7 @@ function store<T>(filename: string, flag: string, schema: z.ZodType<T>) {
 const timelessStore = store('timeless-snapshot.json', 'TIMELESS_SNAPSHOT', TimelessSnapshotSchema);
 const whatsappStore = store('whatsapp-snapshot.json', 'WHATSAPP_SNAPSHOT', WhatsappSnapshotSchema);
 const sumitStore = store('sumit-snapshot.json', 'SUMIT_SNAPSHOT', SumitSnapshotSchema);
+const campaignsStore = store('campaigns-snapshot.json', 'CAMPAIGNS_SNAPSHOT', CampaignsSnapshotSchema);
 
 export const timelessSnapshotPath = timelessStore.path;
 export const timelessSnapshotEnabled = timelessStore.enabled;
@@ -355,6 +390,11 @@ export const sumitSnapshotPath = sumitStore.path;
 export const sumitSnapshotEnabled = sumitStore.enabled;
 export const writeSumitSnapshot = sumitStore.write;
 export const readSumitSnapshot = sumitStore.read;
+
+export const campaignsSnapshotPath = campaignsStore.path;
+export const campaignsSnapshotEnabled = campaignsStore.enabled;
+export const writeCampaignsSnapshot = campaignsStore.write;
+export const readCampaignsSnapshot = campaignsStore.read;
 
 export function financeSnapshotEnabled(env: Record<string, string | undefined> = process.env): boolean {
   return env.FINANCE_SNAPSHOT === '1' || env.MONDAY_SNAPSHOT === '1' || snapshotFilePresent('finance-snapshot.json') || snapshotFilePresent('bank-balances.json') || snapshotFilePresent('receivables.json');

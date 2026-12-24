@@ -81,6 +81,7 @@ const PAGES: PageEntry[] = [
   { file: 'projects/page.tsx', load: () => import('@/app/projects/page') },
   { file: 'risk/page.tsx', load: () => import('@/app/risk/page') },
   { file: 'calendar/page.tsx', load: () => import('@/app/calendar/page') },
+  { file: 'campaigns/page.tsx', load: () => import('@/app/campaigns/page') },
   { file: 'meetings/page.tsx', load: () => import('@/app/meetings/page') },
   { file: 'whatsapp/page.tsx', load: () => import('@/app/whatsapp/page') },
   { file: 'bots/page.tsx', load: () => import('@/app/bots/page') },

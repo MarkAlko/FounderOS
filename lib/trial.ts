@@ -16,7 +16,7 @@ const WRITE_ALLOW = [
   /^\/api\/workflows\/[^/]+$/,
   /^\/api\/workflows\/[^/]+\/versions$/,
   /^\/api\/workflows\/[^/]+\/versions\/restore$/,
-  /^\/api\/snapshot\/(monday|bots|calendar|inbox|knowledge|timeless|whatsapp|sumit|finance)$/,
+  /^\/api\/snapshot\/(monday|bots|calendar|inbox|knowledge|timeless|whatsapp|sumit|finance|campaigns)$/,
 ];
 
 /** Even a GET here runs work, spawns a tool, or reads an operator file. */

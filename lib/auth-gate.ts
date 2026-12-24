@@ -40,6 +40,7 @@ export const TOKEN_PATHS = [
   '/api/snapshot/timeless',
   '/api/snapshot/whatsapp',
   '/api/snapshot/sumit',
+  '/api/snapshot/campaigns',
   '/api/snapshot/finance',
   '/api/briefing',
   '/api/health/sources',

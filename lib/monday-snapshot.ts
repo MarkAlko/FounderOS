@@ -118,6 +118,7 @@ const SNAPSHOT_FILES = [
   'timeless-snapshot.json',
   'whatsapp-snapshot.json',
   'sumit-snapshot.json',
+  'campaigns-snapshot.json',
   'finance-snapshot.json',
   'bank-balances.json',
   'receivables.json',
