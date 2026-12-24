@@ -35,8 +35,15 @@ describe('ממשק MRK', () => {
         return renderToStaticMarkup(node as ReactElement);
       })(),
       await renderPage(() => import('@/app/quotes/page')),
-      await renderPage(() => import('@/app/ask/page')),
+      await (async () => {
+        const Page = (await import('@/app/ask/page')).default;
+        const node = await Page({});
+        return renderToStaticMarkup(node as ReactElement);
+      })(),
       await renderPage(() => import('@/app/campaigns/page')),
+      await renderPage(() => import('@/app/trends/page')),
+      await renderPage(() => import('@/app/m/page')),
+      await renderPage(() => import('@/app/metrics-definitions/page')),
     ];
     for (const html of pages) {
       const words = visibleText(html).match(LATIN) ?? [];

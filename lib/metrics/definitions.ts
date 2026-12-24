@@ -59,7 +59,7 @@ export const METRIC_DEFINITIONS: MetricDefinition[] = [
   {
     name: 'openQuotesValue',
     label: 'ערך הצעות פתוחות',
-    formula: 'סכום הצעות Monday שעדיין לא נסגרו ולא אבדו, ועוד הצעות SUMIT בטיוטה או שנשלחו.',
+    formula: 'סכום הצעות מאנדיי שעדיין לא נסגרו ולא אבדו, ועוד הצעות ממערכת ההצעות בטיוטה או שנשלחו.',
     thresholds: { note: 'ירידה מול התקופה הקודמת מסומנת כשקיימת היסטוריה.' },
   },
   {

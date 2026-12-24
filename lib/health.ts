@@ -8,7 +8,10 @@ import type { MondaySnapshot } from '@/lib/monday-snapshot';
 import { readMondaySnapshot } from '@/lib/monday-snapshot';
 import type { CalendarSnapshot, InboxSnapshot } from '@/lib/office-snapshots';
 import { readCalendarSnapshot, readInboxSnapshot } from '@/lib/office-snapshots';
-import { readCampaignsSnapshot } from '@/lib/management-snapshots';
+import { readCampaignsSnapshot, readFinanceSnapshot, readSumitSnapshot, readTimelessSnapshot, readWhatsappSnapshot } from '@/lib/management-snapshots';
+import { cashPosition } from '@/lib/money-screens';
+import { riskScore } from '@/lib/sales-projects';
+import { approvalQueue } from '@/lib/team-comms';
 import { HEALTH_THRESHOLDS, worseWhenHigh, worseWhenLow, type HealthState } from '@/lib/health-thresholds';
 import { redactPii } from '@/lib/pii';
 import { jerusalemDay } from '@/lib/snapshot-copy';
@@ -368,5 +371,41 @@ export function briefingPayload(now = new Date()) {
     },
     alertCount: report.alerts.length,
     alerts: report.alerts.slice(0, 5),
+    cash: briefingCash(now),
+  };
+}
+
+function briefingCash(now: Date) {
+  const finance = readFinanceSnapshot();
+  const today = jerusalemDay(now);
+  const cash = cashPosition(finance?.bankBalances, today);
+  const horizon = new Date(Date.parse(`${today}T12:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
+  const outflowsNext7Days = (finance?.outflows?.items ?? [])
+    .filter((item) => item.status === 'planned' && item.date && item.date >= today && item.date <= horizon)
+    .reduce((sum, item) => sum + (item.amount ?? 0), 0);
+  const risks = riskScore({
+    costs: finance?.projectCosts,
+    monday: readMondaySnapshot(),
+    whatsapp: readWhatsappSnapshot(),
+    history: finance?.paymentHistory,
+    now,
+  })
+    .slice(0, 3)
+    .map((row) => ({ name: row.name, score: row.score, reasons: row.reasons }));
+  const approvals = approvalQueue({
+    timeless: readTimelessSnapshot(),
+    sumit: readSumitSnapshot(),
+    whatsapp: readWhatsappSnapshot(),
+  }).length;
+  return {
+    balance: cash.hasFresh ? cash.opening : null,
+    asOf: cash.asOf,
+    outflowsNext7Days,
+    collections: {
+      openCount: finance?.receivables?.summary.openCount ?? null,
+      openAmount: finance?.receivables && finance.receivables.summary.openWithAmount > 0 ? finance.receivables.summary.openAmountTotal : null,
+    },
+    risks,
+    approvals,
   };
 }

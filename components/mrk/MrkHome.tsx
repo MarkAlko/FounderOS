@@ -4,17 +4,30 @@ import { mrkHomeModel } from '@/lib/mrk-home';
 import { formatDateHe } from '@/lib/he-format';
 import { OPERATOR_NAME } from '@/lib/operator';
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { readHistory } from '@/lib/history';
 
 const NAME = OPERATOR_NAME === 'Operator' ? 'מארק' : OPERATOR_NAME;
 
 export function MrkHome() {
   const model = mrkHomeModel();
+  const history = readHistory(30);
+  const spark = history.map((row) => row.alerts);
   return (
     <Screen
       title={`${model.greeting}, ${NAME}`}
       summary={`${model.date}. ארבעה מספרים, מה שמחכה היום, והפגישות של היום.`}
     >
       <SourceFreshness ids={['monday', 'finance', 'calendar']} />
+      {spark.length > 1 && (
+        <svg viewBox="0 0 120 24" width="120" height="24" role="img" aria-label="התראות ב־30 הימים האחרונים">
+          <polyline
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="2"
+            points={spark.map((value, index) => `${(index / (spark.length - 1)) * 120},${22 - (value / Math.max(1, ...spark)) * 20}`).join(' ')}
+          />
+        </svg>
+      )}
       <KpiRow>
         <Kpi
           label="מזומן ידוע"

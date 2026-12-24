@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { mondaySnapshotDir } from '@/lib/monday-snapshot';
+import { mondaySnapshotDir, snapshotReadDir } from '@/lib/monday-snapshot';
 import { jerusalemDay } from '@/lib/snapshot-copy';
 import { mrkHomeModel } from '@/lib/mrk-home';
 
@@ -35,4 +35,20 @@ export function recordDailyMetrics(now = new Date()): DailyMetrics {
   fs.writeFileSync(tmp, JSON.stringify(record), { mode: 0o600 });
   fs.renameSync(tmp, dest);
   return record;
+}
+
+export function readHistory(days: number, now = new Date()): DailyMetrics[] {
+  const dir = path.join(snapshotReadDir(), 'history');
+  const end = jerusalemDay(now);
+  const rows: DailyMetrics[] = [];
+  for (let i = days - 1; i >= 0; i -= 1) {
+    const date = new Date(Date.parse(`${end}T12:00:00Z`) - i * 86_400_000).toISOString().slice(0, 10);
+    try {
+      const parsed = JSON.parse(fs.readFileSync(path.join(dir, `${date}.json`), 'utf8')) as DailyMetrics;
+      if (parsed?.date) rows.push(parsed);
+    } catch {
+      // A missing day is a gap, not a made-up point.
+    }
+  }
+  return rows;
 }

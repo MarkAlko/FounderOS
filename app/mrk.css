@@ -141,6 +141,25 @@ html[data-mrk='1'] body {
 .mrk-attention li { display: grid; gap: 2px; }
 .mrk-attention span, .mrk-empty { color: var(--text-2); font-size: 14px; }
 .mrk-details { color: var(--text-2); }
+.mrk-card form, form.mrk-card { display: grid; gap: 8px; }
+.mrk-card input, form.mrk-card input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.mrk-card button, form.mrk-card button {
+  justify-self: start;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+}
 .mrk-details summary { cursor: pointer; }
 .mrk-bottom { display: none; }
 .mrk-table { width: 100%; border-collapse: collapse; }
