@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { BOT_CATEGORIES, type BotCategory, type BotStatus } from '@/lib/bots-labels';
-import { mondaySnapshotDir } from '@/lib/monday-snapshot';
+import { mondaySnapshotDir, snapshotFilePresent, snapshotReadDir } from '@/lib/monday-snapshot';
 
 const text = z.string().max(500);
 const id = z.string().min(1).max(80);
@@ -71,6 +71,10 @@ export function botsSnapshotPath(): string {
   return path.join(mondaySnapshotDir(), 'bots-snapshot.json');
 }
 
+function botsSnapshotReadPath(): string {
+  return path.join(snapshotReadDir(), 'bots-snapshot.json');
+}
+
 export function botsSnapshotEnabled(env: Record<string, string | undefined> = process.env): boolean {
   return env.BOTS_SNAPSHOT === '1' || env.MONDAY_SNAPSHOT === '1';
 }
@@ -114,8 +118,8 @@ export function writeBotsSnapshot(data: BotsSnapshot): void {
 }
 
 export function readBotsSnapshot(): BotsSnapshot | null {
-  if (!botsSnapshotEnabled()) return null;
-  const file = botsSnapshotPath();
+  if (!botsSnapshotEnabled() && !snapshotFilePresent('bots-snapshot.json')) return null;
+  const file = botsSnapshotReadPath();
   try {
     const stat = fs.statSync(file);
     const key = `${file}:${stat.mtimeMs}:${stat.size}`;

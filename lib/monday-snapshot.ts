@@ -109,8 +109,73 @@ export function mondaySnapshotDir(): string {
   return FALLBACK_DIR;
 }
 
+const SNAPSHOT_FILES = [
+  'monday-snapshot.json',
+  'bots-snapshot.json',
+  'calendar-snapshot.json',
+  'inbox-snapshot.json',
+  'knowledge-snapshot.json',
+  'timeless-snapshot.json',
+  'whatsapp-snapshot.json',
+  'sumit-snapshot.json',
+  'finance-snapshot.json',
+  'bank-balances.json',
+  'receivables.json',
+];
+
+function absoluteDir(dir: string): string {
+  return path.isAbsolute(dir) ? dir : path.join(process.cwd(), dir);
+}
+
+function dirHasSnapshot(dir: string): boolean {
+  return SNAPSHOT_FILES.some((name) => {
+    try {
+      return fs.statSync(path.join(dir, name)).isFile();
+    } catch {
+      return false;
+    }
+  });
+}
+
+/**
+ * Directory the screens read. A trial writes under GLADOS_STORE, but ingest
+ * on the host may have landed in GLADOS_DATA_DIR or /var/data. Prefer the
+ * write directory when it already holds a snapshot; otherwise use the first
+ * candidate that does.
+ */
+export function snapshotReadDir(): string {
+  const candidates: string[] = [];
+  const push = (dir: string | undefined) => {
+    const value = dir?.trim();
+    if (!value) return;
+    const resolved = absoluteDir(value);
+    if (!candidates.includes(resolved)) candidates.push(resolved);
+  };
+  push(mondaySnapshotDir());
+  push(process.env.GLADOS_DATA_DIR);
+  push(process.env.GLADOS_STORE);
+  candidates.push(FALLBACK_DIR);
+  return candidates.find(dirHasSnapshot) ?? mondaySnapshotDir();
+}
+
+export function snapshotFilePresent(name: string): boolean {
+  try {
+    return fs.statSync(path.join(snapshotReadDir(), name)).isFile();
+  } catch {
+    return false;
+  }
+}
+
+export function anySnapshotPresent(): boolean {
+  return dirHasSnapshot(snapshotReadDir());
+}
+
 export function mondaySnapshotPath(): string {
   return path.join(mondaySnapshotDir(), 'monday-snapshot.json');
+}
+
+export function mondaySnapshotReadPath(): string {
+  return path.join(snapshotReadDir(), 'monday-snapshot.json');
 }
 
 export function mondaySnapshotEnabled(env: Record<string, string | undefined> = process.env): boolean {
@@ -172,8 +237,8 @@ export function snapshotFileReady(): boolean {
 }
 
 export function readMondaySnapshot(): MondaySnapshot | null {
-  if (!mondaySnapshotEnabled()) return null;
-  const file = mondaySnapshotPath();
+  if (!mondaySnapshotEnabled() && !snapshotFilePresent('monday-snapshot.json')) return null;
+  const file = mondaySnapshotReadPath();
   try {
     const stat = fs.statSync(file);
     const key = `${file}:${stat.mtimeMs}:${stat.size}`;
@@ -282,5 +347,5 @@ export function snapshotWhen(iso: string): string {
 
 export function snapshotBadgeText(iso: string): string {
   const when = snapshotWhen(iso);
-  return when ? `תמונת מצב מ־Monday · עודכן ${when}` : 'תמונת מצב מ־Monday';
+  return when ? `תמונת מצב ממאנדיי · עודכן ${when}` : 'תמונת מצב ממאנדיי';
 }

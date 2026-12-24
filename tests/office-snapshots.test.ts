@@ -138,9 +138,9 @@ describe('office snapshot ingest', () => {
 });
 
 describe('office snapshot readers', () => {
-  test('each file is read only when its flag or MONDAY_SNAPSHOT is on', () => {
+  test('each file is read when its flag or MONDAY_SNAPSHOT is on, and when the file is already on disk', () => {
     writeCalendarSnapshot(calendarBody());
-    expect(readCalendarSnapshot()).toBeNull();
+    expect(readCalendarSnapshot()?.events).toHaveLength(3);
     process.env.CALENDAR_SNAPSHOT = '1';
     expect(readCalendarSnapshot()?.events).toHaveLength(3);
     delete process.env.CALENDAR_SNAPSHOT;

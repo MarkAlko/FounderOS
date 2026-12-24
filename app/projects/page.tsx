@@ -3,6 +3,7 @@ import { readFinanceSnapshot, readTimelessSnapshot, readWhatsappSnapshot } from 
 import { projectsView } from '@/lib/sales-projects';
 import { moneyLabel } from '@/lib/money-screens';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
+import { SourceFreshness } from '@/components/mrk/SourceFreshness';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,7 @@ export default function ProjectsPage() {
   });
   return (
     <Screen title="פרויקטים" summary="פרויקטים לפי שלב וסכום. קישור לפגישה, לפנייה או למשימה מסומן כהתאמה משוערת.">
+      <SourceFreshness ids={['finance', 'monday', 'timeless', 'whatsapp']} />
       <KpiRow>
         <Kpi label="פרויקטים" value={view.projects.length.toLocaleString('he-IL')} compare="בביצוע" />
         <Kpi label="שלבים" value={view.stages.length.toLocaleString('he-IL')} compare="לפי לוח ההסכמים" />

@@ -10,6 +10,9 @@ import { TasksG } from '@/components/tasks/TasksG';
 import { loadMonday } from '@/lib/connectors/monday';
 import { LiveMissing, MondaySnapshotBadge, MondayTasksPanel } from '@/components/live/LivePanels';
 import { readMondaySnapshot, snapshotReads } from '@/lib/monday-snapshot';
+import { isFilming } from '@/lib/demo-mode';
+import { Missing, Screen } from '@/components/mrk/Screen';
+import { SourceFreshness } from '@/components/mrk/SourceFreshness';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,10 +29,18 @@ async function TasksPage(query?: { searchParams?: { range?: string; task?: strin
   if (snap) {
     const reads = snapshotReads(snap);
     return (
-      <div>
+      <Screen title="משימות" summary="משימות פתוחות מתוך תמונת המצב שנקלטה.">
+        <SourceFreshness ids={['monday']} />
         <MondaySnapshotBadge generatedAt={snap.generatedAt} />
         {reads.tasks && <MondayTasksPanel board={reads.tasks} limit={500} />}
-      </div>
+      </Screen>
+    );
+  }
+  if (isFilming()) {
+    return (
+      <Screen title="משימות" summary="אין עדיין תמונת משימות.">
+        <Missing text="אין עדיין משימות שנקלטו." />
+      </Screen>
     );
   }
   const db = getDb();

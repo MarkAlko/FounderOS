@@ -25,6 +25,7 @@ import { Suspense } from 'react';
 import { LegacySlab } from '@/components/legacy/LegacySlab';
 import { DemoBanner } from '@/components/DemoBanner';
 import { filmingMode } from '@/lib/paths';
+import { anySnapshotPresent } from '@/lib/monday-snapshot';
 import { helpModes } from '@/lib/live-reads';
 
 // Console two-voice type system (2026-08-20, docs/DESIGN-CONSOLE.md): Geist
@@ -131,7 +132,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               and the whole content column glides left instead of being covered.
               Its left margin is --sidebar-w (app/globals.css, S09 block). */}
           <ShellColumn className="os-shell mrk-shell flex min-h-screen min-w-0 flex-col">
-            {filming && <DemoBanner locale="he" />}
+            {filming && !anySnapshotPresent() && <DemoBanner locale="he" />}
             <ShellOnly>
               <MrkTopbar alertCount={computeAlerts(loadSnapshots(), new Date()).length} filming={filming} modes={helpModes()} />
               {/* Click feedback until the next page commits (perf; components/NavProgress.tsx). */}

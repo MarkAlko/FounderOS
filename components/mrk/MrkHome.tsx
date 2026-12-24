@@ -3,6 +3,7 @@ import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/m
 import { mrkHomeModel } from '@/lib/mrk-home';
 import { formatDateHe } from '@/lib/he-format';
 import { OPERATOR_NAME } from '@/lib/operator';
+import { SourceFreshness } from '@/components/mrk/SourceFreshness';
 
 const NAME = OPERATOR_NAME === 'Operator' ? 'מארק' : OPERATOR_NAME;
 
@@ -13,6 +14,7 @@ export function MrkHome() {
       title={`${model.greeting}, ${NAME}`}
       summary={`${model.date}. ארבעה מספרים, מה שמחכה היום, והפגישות של היום.`}
     >
+      <SourceFreshness ids={['monday', 'finance', 'calendar']} />
       <KpiRow>
         <Kpi
           label="מזומן ידוע"

@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { snapshotHasSensitiveKey } from '@/lib/bots-snapshot';
-import { mondaySnapshotDir } from '@/lib/monday-snapshot';
+import { mondaySnapshotDir, snapshotFilePresent, snapshotReadDir } from '@/lib/monday-snapshot';
 import { textHasPii } from '@/lib/pii';
 
 const short = z.string().max(155);
@@ -299,7 +299,8 @@ function atomicWrite(filename: string, data: unknown): void {
 function store<T>(filename: string, flag: string, schema: z.ZodType<T>) {
   let cached: Cache<T> = null;
   const file = () => path.join(mondaySnapshotDir(), filename);
-  const enabled = (env: Record<string, string | undefined> = process.env) => env[flag] === '1' || env.MONDAY_SNAPSHOT === '1';
+  const readFile = () => path.join(snapshotReadDir(), filename);
+  const enabled = (env: Record<string, string | undefined> = process.env) => env[flag] === '1' || env.MONDAY_SNAPSHOT === '1' || snapshotFilePresent(filename);
   return {
     path: file,
     enabled,
@@ -315,7 +316,7 @@ function store<T>(filename: string, flag: string, schema: z.ZodType<T>) {
     },
     read(): T | null {
       if (!enabled()) return null;
-      const dest = file();
+      const dest = readFile();
       try {
         const stat = fs.statSync(dest);
         const key = `${dest}:${stat.mtimeMs}:${stat.size}`;
@@ -356,11 +357,15 @@ export const writeSumitSnapshot = sumitStore.write;
 export const readSumitSnapshot = sumitStore.read;
 
 export function financeSnapshotEnabled(env: Record<string, string | undefined> = process.env): boolean {
-  return env.FINANCE_SNAPSHOT === '1' || env.MONDAY_SNAPSHOT === '1';
+  return env.FINANCE_SNAPSHOT === '1' || env.MONDAY_SNAPSHOT === '1' || snapshotFilePresent('finance-snapshot.json') || snapshotFilePresent('bank-balances.json') || snapshotFilePresent('receivables.json');
 }
 
 export function financeSnapshotPath(): string {
   return path.join(mondaySnapshotDir(), 'finance-snapshot.json');
+}
+
+function financeReadPath(): string {
+  return path.join(snapshotReadDir(), 'finance-snapshot.json');
 }
 
 function readJson(file: string): unknown | null {
@@ -373,13 +378,13 @@ function readJson(file: string): unknown | null {
 
 export function readFinanceSnapshot(): FinanceSnapshot | null {
   if (!financeSnapshotEnabled()) return null;
-  const unified = readJson(financeSnapshotPath());
+  const unified = readJson(financeReadPath());
   if (unified && typeof unified === 'object' && !snapshotHasSensitiveKey(unified) && !snapshotHasPiiValue(unified)) {
     const parsed = FinanceIngestSchema.safeParse(unified);
     if (parsed.success) return parsed.data;
   }
   const assembled: FinanceSnapshot = {};
-  const dir = mondaySnapshotDir();
+  const dir = snapshotReadDir();
   const parts: [keyof typeof PART_FILES, z.ZodType][] = [
     ['bankBalances', BankBalancesSchema],
     ['receivables', ReceivablesSchema],

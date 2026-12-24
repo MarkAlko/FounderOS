@@ -188,9 +188,9 @@ describe('Monday snapshot ingest', () => {
 });
 
 describe('Monday snapshot reader', () => {
-  test('the file is used only when snapshot mode is on', () => {
+  test('the file is used when snapshot mode is on, and also when the file is already on disk', () => {
     writeMondaySnapshot(payload());
-    expect(readMondaySnapshot()).toBeNull();
+    expect(readMondaySnapshot()?.tasks).toHaveLength(1);
     process.env.MONDAY_SNAPSHOT = '1';
     const snap = readMondaySnapshot();
     expect(snap?.tasks).toHaveLength(1);
@@ -245,8 +245,8 @@ describe('Monday snapshot reader', () => {
       hour12: false,
     });
     expect(snapshotWhen(when)).toBe(jerusalem);
-    expect(snapshotBadgeText(when)).toBe(`תמונת מצב מ־Monday · עודכן ${jerusalem}`);
-    expect(snapshotBadgeText(when).match(/[A-Za-z][A-Za-z0-9]{3,}/g)).toEqual(['Monday']);
+    expect(snapshotBadgeText(when)).toBe(`תמונת מצב ממאנדיי · עודכן ${jerusalem}`);
+    expect(snapshotBadgeText(when).match(/[A-Za-z][A-Za-z0-9]{3,}/g)).toBeNull();
   });
 
   test('the schema doc names every field and omits phone', () => {

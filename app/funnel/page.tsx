@@ -7,8 +7,11 @@ import { getDb } from '@/lib/data';
 import { attentionQueue, splitFunnelJourneys } from '@/lib/funnel';
 import { attioFunnelJourneys } from '@/lib/funnel-live';
 import { mondayFunnelJourneys, snapshotToJourneys } from '@/lib/funnel-monday';
-import { MondayQuotes, MondaySnapshotBadge } from '@/components/live/LivePanels';
-import { readMondaySnapshot, snapshotReads } from '@/lib/monday-snapshot';
+import { MondayQuotes } from '@/components/live/LivePanels';
+import { readMondaySnapshot } from '@/lib/monday-snapshot';
+import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
+import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { redactPii } from '@/lib/pii';
 import { ghlFunnelJourneys } from '@/lib/funnel-ghl';
 import { mergeTrakyoTouches, trakyoTouches } from '@/lib/funnel-trakyo';
 import { attioStatus } from '@/lib/connectors/attio';
@@ -102,6 +105,33 @@ async function FunnelDashboardPage(query?: { searchParams?: {
   };
   const now = new Date();
   const snap = readMondaySnapshot();
+  if (snap) {
+    const leads = snap.leads;
+    const open = leads.filter((lead) => !/won|נסגר|lost|הפסד|לא רלוונטי/i.test(lead.status));
+    return (
+      <Screen title="לידים" summary="לידים מתוך תמונת המצב שנקלטה. אין פנייה ללוח החי.">
+        <SourceFreshness ids={['monday']} />
+        <KpiRow>
+          <Kpi label="לידים" value={leads.length.toLocaleString('he-IL')} compare="בקובץ שנקלט" />
+          <Kpi label="פתוחים" value={open.length.toLocaleString('he-IL')} compare="עדיין לא נסגרו" />
+        </KpiRow>
+        {leads.length === 0 ? <Missing text="אין לידים בקובץ שנקלט." /> : null}
+        <Attention items={open.slice(0, 3).map((lead) => ({ title: redactPii(lead.name), reason: redactPii(lead.status) }))} />
+        <Details>
+          <ul className="mrk-attention">
+            {open.slice(0, 40).map((lead) => (
+              <li key={lead.id}>
+                <strong>{redactPii(lead.name)}</strong>
+                <span>
+                  {redactPii(lead.company || lead.source)} · {redactPii(lead.status)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Details>
+      </Screen>
+    );
+  }
 
   // Every live read at once (perf, SPEC 4.1 a5): the two CRM pulls, Trakyo and the four source
   // chips. Each is a cached real result (lib/swr.ts) or, on a cold server, one real call.
@@ -183,10 +213,9 @@ async function FunnelDashboardPage(query?: { searchParams?: {
     trakyo: { configured: trakyoKeyed || filmingMode(), setupHref: trakyoSetup },
   };
   const body = treeFor(await getAppearance(), '/funnel') === 'glados' ? <FunnelDashboardG {...props} /> : <FunnelDashboard {...props} />;
-  const quotes = snap ? snapshotReads(snap).quotes : mondayLive?.quotes ?? [];
+  const quotes = mondayLive?.quotes ?? [];
   return (
     <>
-      {snap && <MondaySnapshotBadge generatedAt={snap.generatedAt} />}
       {quotes.length > 0 && <MondayQuotes quotes={quotes} limit={200} />}
       {body}
     </>

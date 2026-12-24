@@ -42,6 +42,7 @@ export const TOKEN_PATHS = [
   '/api/snapshot/sumit',
   '/api/snapshot/finance',
   '/api/briefing',
+  '/api/health/sources',
 ] as const;
 
 export function isOpenPath(pathname: string): boolean {

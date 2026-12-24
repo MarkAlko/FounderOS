@@ -43,6 +43,13 @@ async function InboxPage(query?: { searchParams?: { sample?: string } | Promise<
       </>
     );
   }
+  if (isFilming()) {
+    return (
+      <section>
+        <p>אין עדיין תיבת דואר שנקלטה.</p>
+      </section>
+    );
+  }
   const now = new Date();
   const [rawFeed, email, slack, whatsapp, calendar, liveEvents, weekly] = await Promise.all([
     gatherCommsFeed(140),

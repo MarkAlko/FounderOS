@@ -4,6 +4,7 @@ import { cashflowForecast, compactOrMissing, moneyLabel } from '@/lib/money-scre
 import { formatDateHe } from '@/lib/he-format';
 import { jerusalemDay } from '@/lib/snapshot-copy';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
+import { SourceFreshness } from '@/components/mrk/SourceFreshness';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +26,7 @@ export default async function CashflowPage({ searchParams }: { searchParams?: Pr
   const max = Math.max(1, ...forecast.weeks.map((week) => Math.abs(week.close)));
   return (
     <Screen title="תזרים" summary="תחזית ל־13 שבועות. יתרה ישנה מוצגת ואינה נספרת, ותשלום מהעבר לא נגרע בלי בדיקה.">
+      <SourceFreshness ids={['finance']} />
       <KpiRow>
         <Kpi label="יתרת פתיחה" value={forecast.cash.hasFresh ? compactOrMissing(forecast.cash.opening) : 'אין נתון'} compare={forecast.cash.asOf ? `עודכן ${formatDateHe(forecast.cash.asOf)}` : 'אין חשבון עדכני'} />
         <Kpi label="תשלומים מהעבר" value={forecast.past.count.toLocaleString('he-IL')} compare={moneyLabel(forecast.past.total)} />

@@ -11,6 +11,7 @@ import { loadMonday } from '@/lib/connectors/monday';
 import { MondayFinancePanel, MondaySnapshotBadge } from '@/components/live/LivePanels';
 import { readMondaySnapshot, snapshotReads } from '@/lib/monday-snapshot';
 import { Screen, Kpi, KpiRow, Details, Missing } from '@/components/mrk/Screen';
+import { SourceFreshness } from '@/components/mrk/SourceFreshness';
 import { formatCompactHe } from '@/lib/he-format';
 import { readFinanceSnapshot } from '@/lib/management-snapshots';
 import { getAppearance } from '@/lib/appearance-server';
@@ -44,6 +45,7 @@ async function FinancesPage(query?: { searchParams?: { sample?: string } | Promi
     const quoteTotal = openQuotes.reduce((sum, quote) => sum + quote.amount, 0);
     return (
       <Screen title="כסף" summary="סיכום הכסף שנקלט: הצעות פתוחות, גבייה, ויתרות כשיש להן תאריך עדכני.">
+        <SourceFreshness ids={['monday', 'finance']} />
         <KpiRow>
           <Kpi label="הצעות פתוחות" value={snap ? formatCompactHe(quoteTotal) : 'אין נתון'} compare="סכום ההצעות שעדיין לא נסגרו" href="/quotes" />
           <Kpi
@@ -59,6 +61,13 @@ async function FinancesPage(query?: { searchParams?: { sample?: string } | Promi
           {snap && <MondaySnapshotBadge generatedAt={snap.generatedAt} />}
           {reads?.finance && <MondayFinancePanel summary={reads.finance} />}
         </Details>
+      </Screen>
+    );
+  }
+  if (isFilming()) {
+    return (
+      <Screen title="כסף" summary="אין עדיין קובץ כסף שנקלט. המסך לא מציג ספרים לדוגמה.">
+        <Missing text="אין עדיין נתוני כסף אמיתיים." />
       </Screen>
     );
   }

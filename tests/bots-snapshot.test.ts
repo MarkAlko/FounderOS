@@ -148,7 +148,7 @@ describe('bots snapshot ingest', () => {
 describe('bots snapshot reader', () => {
   test('the file is used when either snapshot flag is on', () => {
     writeBotsSnapshot(payload());
-    expect(readBotsSnapshot()).toBeNull();
+    expect(readBotsSnapshot()?.bots).toHaveLength(2);
     expect(botsSnapshotEnabled({ BOTS_SNAPSHOT: '1' })).toBe(true);
     expect(botsSnapshotEnabled({ MONDAY_SNAPSHOT: '1' })).toBe(true);
     process.env.MONDAY_SNAPSHOT = '1';

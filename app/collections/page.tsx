@@ -4,6 +4,7 @@ import { formatDateHe } from '@/lib/he-format';
 import { jerusalemDay } from '@/lib/snapshot-copy';
 import { ReminderCopy } from '@/components/mrk/ReminderCopy';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
+import { SourceFreshness } from '@/components/mrk/SourceFreshness';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +13,7 @@ export default function CollectionsPage() {
   const view = collectionsView(finance?.receivables, finance?.paymentHistory, jerusalemDay(new Date()));
   return (
     <Screen title="גבייה" summary="בקשות פתוחות לפי גיל. כשחסר סכום, רואים ספירה ולא ממציאים מספר.">
+      <SourceFreshness ids={['finance']} />
       {view.missingAmounts && (
         <p className="mrk-card" role="status">
           חסרים סכומים בבקשות הגבייה במנדיי

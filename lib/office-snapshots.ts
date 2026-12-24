@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { snapshotHasSensitiveKey } from '@/lib/bots-snapshot';
-import { mondaySnapshotDir, SNAPSHOT_MAX_BYTES, snapshotIngestAuth } from '@/lib/monday-snapshot';
+import { mondaySnapshotDir, snapshotFilePresent, snapshotReadDir, SNAPSHOT_MAX_BYTES, snapshotIngestAuth } from '@/lib/monday-snapshot';
 
 const text = z.string().max(500);
 const id = z.string().min(1).max(80);
@@ -87,7 +87,8 @@ type Cache<T> = { key: string; data: T | null } | null;
 function store<T>(filename: string, flag: string, schema: z.ZodType<T>) {
   let cached: Cache<T> = null;
   const file = () => path.join(mondaySnapshotDir(), filename);
-  const enabled = (env: Record<string, string | undefined> = process.env) => env[flag] === '1' || env.MONDAY_SNAPSHOT === '1';
+  const readFile = () => path.join(snapshotReadDir(), filename);
+  const enabled = (env: Record<string, string | undefined> = process.env) => env[flag] === '1' || env.MONDAY_SNAPSHOT === '1' || snapshotFilePresent(filename);
   return {
     path: file,
     enabled,
@@ -113,7 +114,7 @@ function store<T>(filename: string, flag: string, schema: z.ZodType<T>) {
     },
     read(): T | null {
       if (!enabled()) return null;
-      const dest = file();
+      const dest = readFile();
       try {
         const stat = fs.statSync(dest);
         const key = `${dest}:${stat.mtimeMs}:${stat.size}`;

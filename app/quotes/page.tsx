@@ -2,6 +2,7 @@ import { readMondaySnapshot } from '@/lib/monday-snapshot';
 import { readSumitSnapshot } from '@/lib/management-snapshots';
 import { quotesFunnel } from '@/lib/sales-projects';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
+import { SourceFreshness } from '@/components/mrk/SourceFreshness';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +12,7 @@ export default function QuotesPage() {
   const funnel = quotesFunnel(readMondaySnapshot(), readSumitSnapshot(), new Date());
   return (
     <Screen title="הצעות מחיר" summary="הצעות ממאנדיי וממערכת ההצעות, לפי טיוטה, נשלח ואושר.">
+      <SourceFreshness ids={['monday', 'sumit']} />
       <KpiRow>
         <Kpi label="טיוטה" value={funnel.draft.toLocaleString('he-IL')} compare="עדיין לא יצאו" />
         <Kpi label="נשלח" value={funnel.sent.toLocaleString('he-IL')} compare="מחכות לתשובה" />

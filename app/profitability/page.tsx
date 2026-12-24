@@ -1,6 +1,7 @@
 import { readFinanceSnapshot } from '@/lib/management-snapshots';
 import { moneyLabel, profitabilityView } from '@/lib/money-screens';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
+import { SourceFreshness } from '@/components/mrk/SourceFreshness';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,6 +10,7 @@ export default function ProfitabilityPage() {
   const faded = view.rows.filter((row) => row.fadeFlag).slice(0, 3);
   return (
     <Screen title="רווחיות" summary="סכום ההסכם מול ההוצאות. בלי הוצאות, השוליים הם לא זמין.">
+      <SourceFreshness ids={['finance']} />
       {view.expensesMissing && (
         <p className="mrk-card" role="status">
           חסרה עמודת אתר בלוח תשלומי הספקים, ולכן אי אפשר לשייך הוצאה לפרויקט. גם שינויי הזמנה עדיין לא מגיעים.
