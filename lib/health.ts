@@ -74,6 +74,15 @@ function lost(status: string): boolean {
   return /lost|הפסד|לא רלוונטי|נדחה/i.test(status);
 }
 
+function leadClosed(status: string): boolean {
+  return /closed|lost|won|נסגר|סגור|הפסד|הומר|שולם|הצלחה|לא רלוונטי|נדחה/i.test(status);
+}
+
+function rankAlerts(alerts: HealthAlert[]): HealthAlert[] {
+  const rank = { high: 0, medium: 1, low: 2 };
+  return alerts.sort((a, b) => rank[a.severity] - rank[b.severity] || a.days - b.days || a.name.localeCompare(b.name, 'he'));
+}
+
 function important(labels: string[]): boolean {
   return labels.some((label) => /חשוב|important|urgent|דחוף|starred|מסומן/i.test(label));
 }
@@ -93,6 +102,18 @@ function shiftDay(day: string, by: number): string {
 }
 
 export function computeAlerts(bundle: SnapshotBundle, now: Date): HealthAlert[] {
+  const rules = HEALTH_THRESHOLDS.alerts;
+  return rankAlerts(collectAlerts(bundle, now).filter((alert) => alert.days <= rules.cleanupDays));
+}
+
+/** פריטים ישנים מ־90 יום. לא נכנסים לרשימה הראשית. */
+export function computeCleanupAlerts(bundle: SnapshotBundle, now: Date): HealthAlert[] {
+  const rules = HEALTH_THRESHOLDS.alerts;
+  const all = collectAlerts(bundle, now);
+  return rankAlerts(all.filter((alert) => alert.days > rules.cleanupDays));
+}
+
+function collectAlerts(bundle: SnapshotBundle, now: Date): HealthAlert[] {
   const alerts: HealthAlert[] = [];
   const rules = HEALTH_THRESHOLDS.alerts;
   const today = jerusalemDay(now);
@@ -139,6 +160,8 @@ export function computeAlerts(bundle: SnapshotBundle, now: Date): HealthAlert[] 
   }
 
   for (const lead of bundle.monday?.leads ?? []) {
+    if (leadClosed(lead.status)) continue;
+    if (daysSince(lead.updatedAt, now) > rules.leadActiveDays) continue;
     const stamp = lead.statusChangedAt ?? lead.updatedAt;
     const days = daysSince(stamp, now);
     if (days >= rules.leadDays) {
@@ -184,8 +207,25 @@ export function computeAlerts(bundle: SnapshotBundle, now: Date): HealthAlert[] 
     }
   }
 
-  const rank = { high: 0, medium: 1, low: 2 };
-  return alerts.sort((a, b) => rank[a.severity] - rank[b.severity] || b.days - a.days || a.name.localeCompare(b.name, 'he'));
+  return alerts;
+}
+
+export function capAlertsByKind(alerts: HealthAlert[], cap = HEALTH_THRESHOLDS.alerts.displayCapPerKind): {
+  shown: HealthAlert[];
+  totals: Record<string, number>;
+} {
+  const totals: Record<string, number> = {};
+  const shown: HealthAlert[] = [];
+  const used: Record<string, number> = {};
+  for (const alert of alerts) {
+    totals[alert.kind] = (totals[alert.kind] ?? 0) + 1;
+    const n = used[alert.kind] ?? 0;
+    if (n < cap) {
+      shown.push(alert);
+      used[alert.kind] = n + 1;
+    }
+  }
+  return { shown, totals };
 }
 
 export function computeHealth(bundle: SnapshotBundle, now: Date): HealthReport {

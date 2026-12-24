@@ -29,6 +29,12 @@ export const HEALTH_THRESHOLDS = {
     leadDays: 3,
     emailDays: 2,
     botDays: 7,
+    /** ליד נכנס להתראה רק אם העדכון האחרון בתוך החלון הזה. */
+    leadActiveDays: 60,
+    /** פריט ישן מזה עובר לקבוצה "ישנים – לניקוי". */
+    cleanupDays: 90,
+    /** כמה התראות מוצגות מכל סוג. הספירה הכוללת נשארת. */
+    displayCapPerKind: 20,
   },
 } as const;
 

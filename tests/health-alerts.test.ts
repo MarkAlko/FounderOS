@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { GET } from '@/app/api/briefing/route';
-import { computeAlerts, computeHealth, type SnapshotBundle } from '@/lib/health';
+import { capAlertsByKind, computeAlerts, computeCleanupAlerts, computeHealth, type SnapshotBundle } from '@/lib/health';
 import { redactPii } from '@/lib/pii';
 import type { MondaySnapshot } from '@/lib/monday-snapshot';
 import type { BotsSnapshot } from '@/lib/bots-snapshot';
@@ -133,6 +133,77 @@ describe('alert rules', () => {
     expect(alerts[0]?.severity).toBe('high');
     expect(alerts.map((alert) => alert.name).join(' ')).not.toMatch(/050|@/);
     expect(redactPii('123456789')).toBe('מספר מוסתר');
+  });
+
+  test('old leads, closed leads, and won leads stay out of the alert list', () => {
+    const lead = (id: string, status: string, updatedAt: string) => ({
+      id,
+      name: id,
+      board: 'לידים',
+      group: 'חדש',
+      status,
+      source: '',
+      city: '',
+      workType: '',
+      company: '',
+      createdAt: updatedAt,
+      updatedAt,
+    });
+    const alerts = computeAlerts({
+      ...empty,
+      monday: monday({
+        leads: [
+          lead('old', 'חדש', '2024-12-20T10:00:00.000Z'),
+          lead('closed', 'סגור', '2026-11-10T10:00:00.000Z'),
+          lead('won', 'נסגר', '2026-11-10T10:00:00.000Z'),
+          lead('lost', 'הפסד', '2026-11-10T10:00:00.000Z'),
+          lead('live', 'חדש', '2026-11-10T10:00:00.000Z'),
+        ],
+      }),
+    }, now);
+    expect(alerts.map((alert) => alert.id)).toEqual(['lead:live']);
+  });
+
+  test('within one severity, a newer stuck item ranks before an older one', () => {
+    const alerts = computeAlerts({
+      ...empty,
+      monday: monday({
+        quotes: [
+          { id: 'older', client: 'ישן', board: 'ה', status: 'נשלח', amount: 1, company: '', sentAt: '2026-10-01T10:00:00.000Z', updatedAt: '2026-10-20T10:00:00.000Z' },
+          { id: 'newer', client: 'חדש', board: 'ה', status: 'נשלח', amount: 1, company: '', sentAt: '2026-11-01T10:00:00.000Z', updatedAt: '2026-11-01T10:00:00.000Z' },
+        ],
+      }),
+    }, now);
+    expect(alerts.map((alert) => alert.id)).toEqual(['quote:newer', 'quote:older']);
+  });
+
+  test('items older than 90 days move to the cleanup group, and each kind is capped', () => {
+    const quotes = Array.from({ length: 25 }, (_, i) => ({
+      id: `q${i}`,
+      client: `לקוח ${i}`,
+      board: 'ה',
+      status: 'נשלח',
+      amount: 1,
+      company: '',
+      sentAt: '2026-11-01T10:00:00.000Z',
+      updatedAt: '2026-11-01T10:00:00.000Z',
+    }));
+    const bundle = {
+      ...empty,
+      monday: monday({
+        quotes: [
+          ...quotes,
+          { id: 'ancient', client: 'עתיק', board: 'ה', status: 'נשלח', amount: 1, company: '', sentAt: '2026-01-01T10:00:00.000Z', updatedAt: '2026-01-01T10:00:00.000Z' },
+        ],
+      }),
+    };
+    const current = computeAlerts(bundle, now);
+    const cleanup = computeCleanupAlerts(bundle, now);
+    expect(current.some((alert) => alert.id === 'quote:ancient')).toBe(false);
+    expect(cleanup.map((alert) => alert.id)).toEqual(['quote:ancient']);
+    const capped = capAlertsByKind(current);
+    expect(capped.totals.quote).toBe(25);
+    expect(capped.shown.filter((alert) => alert.kind === 'quote')).toHaveLength(20);
   });
 });
 
