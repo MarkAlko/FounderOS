@@ -48,13 +48,13 @@
 
 ## שלב 2: נקודות קליטה חדשות
 
-- [ ] `POST /api/snapshot/timeless`, `POST /api/snapshot/whatsapp`, `POST /api/snapshot/sumit`, `POST /api/snapshot/finance`.
-- [ ] סכמות zod קשיחות, לפי הסכמות שנשלחו. אותו אסימון ואותה חסימת מידע אישי.
-- [ ] `finance` מקבל `{bankBalances, receivables, paymentHistory, projectCosts, outflows}`, וכל חלק אופציונלי.
-- [ ] בכל קליטה נשמרת רשומת מדדים יומית ב־`/var/data/history`.
+- [x] `POST /api/snapshot/timeless`, `POST /api/snapshot/whatsapp`, `POST /api/snapshot/sumit`, `POST /api/snapshot/finance`.
+- [x] סכמות zod קשיחות, לפי הסכמות שנשלחו. אותו אסימון ואותה חסימת מידע אישי.
+- [x] `finance` מקבל `{bankBalances, receivables, paymentHistory, projectCosts, outflows}`, וכל חלק אופציונלי.
+- [x] בכל קליטה נשמרת רשומת מדדים יומית ב־`/var/data/history`.
 
 סיום השלב:
-- [ ] בדיקות לקלט תקין, לקלט שגוי, לדחיית מידע אישי ולאימות שגוי.
+- [x] בדיקות לקלט תקין, לקלט שגוי, לדחיית מידע אישי ולאימות שגוי.
 
 ## שלב 3: מסכי כסף
 

@@ -42,6 +42,8 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: 'invalid' }, { status: 400 });
 
   writeMondaySnapshot(parsed.data);
+  const { recordDailyMetrics } = await import('@/lib/history');
+  recordDailyMetrics();
   return NextResponse.json({
     ok: true,
     tasks: parsed.data.tasks.length,

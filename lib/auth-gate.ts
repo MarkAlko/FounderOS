@@ -37,6 +37,10 @@ export const TOKEN_PATHS = [
   '/api/snapshot/calendar',
   '/api/snapshot/inbox',
   '/api/snapshot/knowledge',
+  '/api/snapshot/timeless',
+  '/api/snapshot/whatsapp',
+  '/api/snapshot/sumit',
+  '/api/snapshot/finance',
   '/api/briefing',
 ] as const;
 

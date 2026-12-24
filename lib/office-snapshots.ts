@@ -178,8 +178,12 @@ export async function postSnapshot<T>(
     return NextResponse.json({ error: 'invalid' }, { status: 400 });
   }
   if (snapshotHasSensitiveKey(json)) return NextResponse.json({ error: 'refused' }, { status: 400 });
+  const { snapshotHasPiiValue } = await import('@/lib/management-snapshots');
+  if (snapshotHasPiiValue(json)) return NextResponse.json({ error: 'refused' }, { status: 400 });
   const parsed = schema.safeParse(json);
   if (!parsed.success) return NextResponse.json({ error: 'invalid' }, { status: 400 });
   write(parsed.data);
+  const { recordDailyMetrics } = await import('@/lib/history');
+  recordDailyMetrics();
   return NextResponse.json({ ok: true, ...summary(parsed.data) });
 }

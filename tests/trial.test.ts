@@ -20,6 +20,10 @@ describe('trial isolation', () => {
     expect(trialBlockReason('/api/snapshot/calendar', 'POST')).toBeNull();
     expect(trialBlockReason('/api/snapshot/inbox', 'POST')).toBeNull();
     expect(trialBlockReason('/api/snapshot/knowledge', 'POST')).toBeNull();
+    expect(trialBlockReason('/api/snapshot/timeless', 'POST')).toBeNull();
+    expect(trialBlockReason('/api/snapshot/whatsapp', 'POST')).toBeNull();
+    expect(trialBlockReason('/api/snapshot/sumit', 'POST')).toBeNull();
+    expect(trialBlockReason('/api/snapshot/finance', 'POST')).toBeNull();
   });
 
   test('a signed-in trial cannot send, run tools, write keys, or read operator files', () => {

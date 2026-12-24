@@ -65,7 +65,7 @@ export type PublicBot = {
   personal: boolean;
 };
 
-const SENSITIVE_KEY = /phone|email|token|password/i;
+const SENSITIVE_KEY = /phone|email|token|password|iban|accountnumber|bankaccount|account_number/i;
 
 export function botsSnapshotPath(): string {
   return path.join(mondaySnapshotDir(), 'bots-snapshot.json');

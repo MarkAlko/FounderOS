@@ -35,5 +35,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: 'invalid' }, { status: 400 });
 
   writeBotsSnapshot(parsed.data);
+  const { recordDailyMetrics } = await import('@/lib/history');
+  recordDailyMetrics();
   return NextResponse.json({ ok: true, bots: parsed.data.bots.length, errors: parsed.data.errors.length });
 }
