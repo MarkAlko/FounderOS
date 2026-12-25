@@ -11,7 +11,7 @@ import { CommandPalette } from '@/components/CommandPalette';
 import { ACTION_COMMANDS, viewCommands, type Command } from '@/lib/palette';
 import { readMondaySnapshot } from '@/lib/monday-snapshot';
 import { readFinanceSnapshot } from '@/lib/management-snapshots';
-import { redactPii } from '@/lib/pii';
+import { displayName, redactPii } from '@/lib/pii';
 import { APPEARANCE_INIT_SCRIPT, htmlAttributes } from '@/lib/appearance';
 import { getAppearance } from '@/lib/appearance-server';
 import { getModulesOff } from '@/lib/modules-server';
@@ -78,20 +78,20 @@ async function buildCommands(off: string[]): Promise<Command[]> {
   const clients: Command[] = [];
   const seen = new Set<string>();
   for (const quote of monday?.quotes ?? []) {
-    const name = redactPii(quote.client).trim();
+    const name = displayName(quote.client, '').trim();
     if (!name || seen.has(name)) continue;
     seen.add(name);
     clients.push({ id: `client-${name}`, label: name, keywords: `לקוח ${name}`, href: '/quotes', hint: 'לקוח' });
   }
   for (const lead of monday?.leads ?? []) {
-    const name = redactPii(lead.name).trim();
+    const name = displayName(lead.name, '').trim();
     if (!name || seen.has(name)) continue;
     seen.add(name);
     clients.push({ id: `lead-${lead.id}`, label: name, keywords: `לקוח ליד ${name}`, href: '/funnel', hint: 'לקוח' });
   }
   const projects: Command[] = (finance?.projectCosts?.projects ?? []).map((project) => ({
     id: `project-${project.id}`,
-    label: redactPii(project.project || project.client || project.id),
+    label: displayName(project.project || project.client || '', 'פרויקט'),
     keywords: `פרויקט ${project.project ?? ''} ${project.client ?? ''}`,
     href: '/projects',
     hint: 'פרויקט',

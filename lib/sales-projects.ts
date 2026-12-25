@@ -1,12 +1,12 @@
 import { RISK_WEIGHTS } from '@/lib/metrics/definitions';
 import type { MondaySnapshot } from '@/lib/monday-snapshot';
 import type { PaymentHistory, ProjectCosts, SumitSnapshot, TimelessSnapshot, WhatsappSnapshot } from '@/lib/management-snapshots';
-import { redactPii } from '@/lib/pii';
+import { displayName } from '@/lib/pii';
 
 const DAY = 86_400_000;
 
 function clean(value: string | null | undefined): string {
-  return redactPii(value ?? '').slice(0, 120);
+  return displayName(value, '');
 }
 
 function daysSince(iso: string, now: Date): number {

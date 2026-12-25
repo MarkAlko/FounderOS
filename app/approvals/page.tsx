@@ -3,6 +3,8 @@ import { readSumitSnapshot, readTimelessSnapshot, readWhatsappSnapshot } from '@
 import { approvalQueue } from '@/lib/team-comms';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { Situation } from '@/components/mrk/Situation';
+import { teamInsight } from '@/lib/insights/summaries';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +13,7 @@ export default function ApprovalsPage() {
   return (
     <Screen title="תור אישורים" summary="פריטים שממתינים לאישור. המסך מציג בלבד, ואין כפתור פעולה.">
       <SourceFreshness ids={['timeless', 'sumit', 'whatsapp']} />
+      <Situation sentences={teamInsight().slice(0, 2)} />
       <KpiRow>
         <Kpi label="ממתינים" value={queue.length.toLocaleString('he-IL')} compare="פגישות, טיוטות ופניות" />
       </KpiRow>

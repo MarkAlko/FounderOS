@@ -27,17 +27,27 @@ export function Kpi({
   label,
   value,
   compare,
+  meaning,
+  tone,
+  trend,
   href,
 }: {
   label: string;
   value: string;
   compare?: string;
+  meaning?: string;
+  tone?: 'good' | 'bad' | 'neutral';
+  trend?: string | null;
   href?: string;
 }) {
   const body = (
     <>
       <div className="mrk-kpi-label">{label}</div>
-      <div className="mrk-kpi-value">{value}</div>
+      <div className="mrk-kpi-value">
+        {value}
+        {trend ? <span className="mrk-trend"> {trend}</span> : null}
+      </div>
+      {meaning && <div className={`mrk-kpi-compare mrk-tone-${tone ?? 'neutral'}`}>{meaning}</div>}
       {compare && <div className="mrk-kpi-compare">{compare}</div>}
     </>
   );

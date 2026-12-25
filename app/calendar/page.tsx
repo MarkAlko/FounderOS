@@ -1,6 +1,8 @@
 import { readCalendarSnapshot } from '@/lib/office-snapshots';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { Situation } from '@/components/mrk/Situation';
+import { calendarInsight } from '@/lib/insights/summaries';
 import { formatDateHe } from '@/lib/he-format';
 import { jerusalemDay } from '@/lib/snapshot-copy';
 import { redactPii } from '@/lib/pii';
@@ -14,6 +16,7 @@ export default function CalendarPage() {
   return (
     <Screen title="יומן" summary="הפגישות של היום, מתוך תמונת היומן שנקלטה.">
       <SourceFreshness ids={['calendar']} />
+      <Situation sentences={calendarInsight()} />
       <KpiRow>
         <Kpi label="פגישות היום" value={snap ? events.length.toLocaleString('he-IL') : 'אין נתון'} compare={snap ? formatDateHe(new Date()) : 'אין תמונת יומן'} />
       </KpiRow>

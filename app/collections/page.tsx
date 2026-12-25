@@ -5,6 +5,9 @@ import { jerusalemDay } from '@/lib/snapshot-copy';
 import { ReminderCopy } from '@/components/mrk/ReminderCopy';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { Situation } from '@/components/mrk/Situation';
+import { InsightBoard } from '@/components/mrk/InsightBoard';
+import { moneyInsight } from '@/lib/insights/summaries';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +17,7 @@ export default function CollectionsPage() {
   return (
     <Screen title="גבייה" summary="בקשות פתוחות לפי גיל. כשחסר סכום, רואים ספירה ולא ממציאים מספר.">
       <SourceFreshness ids={['finance']} />
+      <Situation sentences={moneyInsight().filter((sentence) => sentence.href === '/collections')} />
       {view.missingAmounts && (
         <p className="mrk-card" role="status">
           חסרים סכומים בבקשות הגבייה במנדיי
@@ -42,27 +46,24 @@ export default function CollectionsPage() {
         }))}
       />
       {!finance?.receivables && <Missing text="אין עדיין קובץ גבייה." />}
+      <InsightBoard
+        groups={[
+          {
+            title: 'לפי דחיפות',
+            items: view.ranked.slice(0, 20).map((item) => ({
+              id: item.id,
+              title: item.client,
+              why: item.age == null ? 'אין תאריך הפקה, ולכן אי אפשר לדעת כמה זמן הבקשה פתוחה.' : `הבקשה פתוחה ${item.age.toLocaleString('he-IL')} ימים.`,
+              action: 'להתקשר ללקוח',
+              meta: item.amount == null ? 'אין סכום' : moneyLabel(item.amount),
+              timeline: [item.expected ? `תשלום צפוי ${formatDateHe(item.expected)}` : 'אין ממוצע תשלום'],
+              related: item.project ? [item.project] : [],
+              source: 'קובץ הגבייה',
+            })),
+          },
+        ]}
+      />
       <Details>
-        <table className="mrk-table">
-          <thead>
-            <tr>
-              <th>לקוח</th>
-              <th>גיל</th>
-              <th>תשלום צפוי</th>
-              <th>סכום</th>
-            </tr>
-          </thead>
-          <tbody>
-            {view.ranked.map((item) => (
-              <tr key={item.id}>
-                <td>{item.client}</td>
-                <td>{item.age == null ? 'אין תאריך' : item.age.toLocaleString('he-IL')}</td>
-                <td>{item.expected ? formatDateHe(item.expected) : 'אין ממוצע תשלום'}</td>
-                <td>{moneyLabel(item.amount)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
         {view.ranked[0] && <ReminderCopy text={reminderDraft(view.ranked[0].client, view.ranked[0].project)} />}
         <h2>אבודים</h2>
         {view.lost.length === 0 ? (

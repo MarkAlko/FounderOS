@@ -14,7 +14,8 @@ import { riskScore } from '@/lib/sales-projects';
 import { approvalQueue } from '@/lib/team-comms';
 import { quotesFollowUp } from '@/lib/quote-followup';
 import { HEALTH_THRESHOLDS, worseWhenHigh, worseWhenLow, type HealthState } from '@/lib/health-thresholds';
-import { redactPii } from '@/lib/pii';
+import { displayName } from '@/lib/pii';
+import { homeInsights } from '@/lib/insights/summaries';
 import { jerusalemDay } from '@/lib/snapshot-copy';
 
 const DAY = 86_400_000;
@@ -101,7 +102,7 @@ function dueDay(raw: string): string | null {
 }
 
 function clean(value: string): string {
-  return redactPii(value).slice(0, 160);
+  return displayName(value, 'פריט בלי שם');
 }
 
 function shiftDay(day: string, by: number): string {
@@ -387,6 +388,7 @@ export function briefingPayload(now = new Date()) {
     alerts: report.alerts.slice(0, 5),
     cash: briefingCash(now),
     quotesFollowUp: briefingQuotes(now),
+    summary: homeInsights(now).map((sentence) => sentence.text),
   };
 }
 

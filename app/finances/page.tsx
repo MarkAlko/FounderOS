@@ -12,6 +12,8 @@ import { MondayFinancePanel, MondaySnapshotBadge } from '@/components/live/LiveP
 import { readMondaySnapshot, snapshotReads } from '@/lib/monday-snapshot';
 import { Screen, Kpi, KpiRow, Details, Missing } from '@/components/mrk/Screen';
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { Situation } from '@/components/mrk/Situation';
+import { moneyInsight } from '@/lib/insights/summaries';
 import { formatCompactHe } from '@/lib/he-format';
 import { readFinanceSnapshot } from '@/lib/management-snapshots';
 import { getAppearance } from '@/lib/appearance-server';
@@ -46,6 +48,7 @@ async function FinancesPage(query?: { searchParams?: { sample?: string } | Promi
     return (
       <Screen title="כסף" summary="סיכום הכסף שנקלט: הצעות פתוחות, גבייה, ויתרות כשיש להן תאריך עדכני.">
         <SourceFreshness ids={['monday', 'finance']} />
+        <Situation sentences={moneyInsight()} />
         <KpiRow>
           <Kpi label="הצעות פתוחות" value={snap ? formatCompactHe(quoteTotal) : 'אין נתון'} compare="סכום ההצעות שעדיין לא נסגרו" href="/quotes" />
           <Kpi

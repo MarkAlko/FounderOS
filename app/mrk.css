@@ -135,8 +135,38 @@ html[data-mrk='1'] body {
 .mrk-card h2 { margin: 0 0 12px; font-size: 16px; }
 .mrk-kpi { text-decoration: none; color: inherit; display: block; }
 .mrk-kpi-label { color: var(--text-3); font-size: 13px; }
-.mrk-kpi-value { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.mrk-kpi-value { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; margin-top: 8px; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
 .mrk-kpi-compare { color: var(--text-2); font-size: 12.5px; margin-top: 8px; }
+.mrk-tone-good { color: var(--ok); }
+.mrk-tone-bad { color: var(--err); }
+.mrk-trend { font-size: 22px; color: var(--text-2); }
+.mrk-situation p { margin: 0 0 8px; line-height: 1.5; }
+.mrk-situation a { color: var(--text); text-decoration: none; }
+html[data-mrk='1'] .mrk-card button.mrk-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.mrk-item span { color: var(--text-2); }
+.mrk-drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(420px, 100%);
+  background: var(--surface);
+  border-inline-start: 1px solid var(--border);
+  padding: 24px;
+  overflow: auto;
+  z-index: 50;
+}
 .mrk-attention { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .mrk-attention li { display: grid; gap: 2px; }
 .mrk-attention span, .mrk-empty { color: var(--text-2); font-size: 14px; }
@@ -159,6 +189,10 @@ html[data-mrk='1'] body {
   background: var(--accent);
   color: var(--accent-ink);
   font: inherit;
+}
+html[data-mrk='1'] .mrk-card button.mrk-item {
+  background: var(--surface);
+  color: var(--text);
 }
 .mrk-details summary { cursor: pointer; }
 .mrk-bottom { display: none; }

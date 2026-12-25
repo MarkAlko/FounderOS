@@ -2,8 +2,11 @@ import Link from 'next/link';
 import { readMondaySnapshot } from '@/lib/monday-snapshot';
 import { readSumitSnapshot } from '@/lib/management-snapshots';
 import { QUOTE_COMPANIES, quotesFollowUp } from '@/lib/quote-followup';
-import { formatCompactHe } from '@/lib/he-format';
+import { quotesInsight } from '@/lib/insights/summaries';
+import { formatInsightMoney, formatInsightWhen } from '@/lib/insights/format';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
+import { Situation } from '@/components/mrk/Situation';
+import { InsightBoard } from '@/components/mrk/InsightBoard';
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
 
 export const dynamic = 'force-dynamic';
@@ -13,8 +16,13 @@ async function FollowUpPage(query: { searchParams?: Promise<{ company?: string }
 async function FollowUpPage(query?: { searchParams?: { company?: string } | Promise<{ company?: string }> }): Promise<React.ReactNode> {
   const params = (await query?.searchParams) ?? {};
   const company = QUOTE_COMPANIES.find((name) => name === params.company);
-  const view = quotesFollowUp(readMondaySnapshot(), readSumitSnapshot(), new Date(), company);
-  const max = Math.max(1, ...view.chart.flatMap((row) => row.buckets.map((bucket) => bucket.count)));
+  const now = new Date();
+  const view = quotesFollowUp(readMondaySnapshot(), readSumitSnapshot(), now, company);
+  const open = view.rows.filter((row) => row.stage === 'sent' || row.stage === 'followup' || row.stage === 'negotiation');
+  const fresh = open.filter((row) => !row.stale);
+  const stale = open.filter((row) => row.stale);
+  const freshAmount = fresh.reduce((sum, row) => sum + (row.amount ?? 0), 0);
+  const companies = [...new Set(view.rows.map((row) => row.company))];
 
   if (!view.connected) {
     return (
@@ -24,9 +32,25 @@ async function FollowUpPage(query?: { searchParams?: { company?: string } | Prom
     );
   }
 
+  const toItem = (row: (typeof view.rows)[number]) => ({
+    id: row.id,
+    title: row.client,
+    why: row.stale
+      ? `לא עודכנה ${formatInsightWhen(row.updatedAt, now)}, וכנראה כבר לא רלוונטית.`
+      : row.urgency === 'risk' || row.urgency === 'follow'
+        ? `${row.urgencyLabel}: עברו ${row.daysSinceUpdate.toLocaleString('he-IL')} ימים בלי עדכון.`
+        : 'ההצעה פתוחה ועודכנה לאחרונה.',
+    action: row.stage === 'draft' ? 'להכין את ההצעה' : 'לעדכן סטטוס במאנדיי או להתקשר ללקוח',
+    meta: `${row.company} · ${row.stageLabel}${row.amount == null ? '' : ` · ${formatInsightMoney(row.amount)}`}${row.matched ? ' · התאמה משוערת' : ''}`,
+    timeline: [`נשלחה ${formatInsightWhen(row.updatedAt, now)}`, `עדכון אחרון ${formatInsightWhen(row.updatedAt, now)}`],
+    related: row.matched ? ['התאמה משוערת להצעה ממערכת ההצעות'] : [],
+    source: row.id.startsWith('sumit:') ? 'מערכת ההצעות' : 'מאנדיי',
+  });
+
   return (
-    <Screen title="מעקב הצעות" summary="הצעות פתוחות לפי גיל ולפי חברה. הצעה בלי עדכון 7 ימים דורשת מעקב, ו־21 ימים בסיכון.">
+    <Screen title="מעקב הצעות" summary="הצעות פתוחות לפי דחיפות. ישנות מוסתרות מהמספר הראשי.">
       <SourceFreshness ids={['monday', 'sumit']} />
+      <Situation sentences={quotesInsight(now)} />
       <p className="mrk-empty">
         <Link href="/quotes/follow-up">כל החברות</Link>
         {QUOTE_COMPANIES.map((name) => (
@@ -37,51 +61,35 @@ async function FollowUpPage(query?: { searchParams?: { company?: string } | Prom
         ))}
       </p>
       <KpiRow>
-        <Kpi label="הצעות פתוחות" value={view.openAmount == null ? 'אין נתון' : formatCompactHe(view.openAmount)} compare={`${view.openCount.toLocaleString('he-IL')} הצעות`} />
-        <Kpi label="דורש מעקב" value={view.needsFollowUp.toLocaleString('he-IL')} compare="7 ימים ומעלה בלי עדכון" />
-        <Kpi label="שיעור סגירה" value={view.winRate == null ? 'אין נתון' : `${view.winRate.toLocaleString('he-IL')}%`} compare="90 הימים האחרונים" />
-        <Kpi label="ימים לסגירה" value={view.avgDaysToClose == null ? 'אין נתון' : view.avgDaysToClose.toLocaleString('he-IL')} compare="ממוצע להצעות שנסגרו" />
+        <Kpi
+          label="הצעות פתוחות"
+          value={fresh.some((row) => row.amount !== null) ? formatInsightMoney(freshAmount) : fresh.length.toLocaleString('he-IL')}
+          meaning={`בלי ישנות: ${fresh.length.toLocaleString('he-IL')}. כולל ישנות: ${open.length.toLocaleString('he-IL')}.`}
+          tone={fresh.length < 16 ? 'neutral' : 'bad'}
+        />
+        <Kpi label="דורש מעקב" value={view.needsFollowUp.toLocaleString('he-IL')} meaning="7 ימים ומעלה בלי עדכון. זה דורש טיפול." tone={view.needsFollowUp ? 'bad' : 'good'} />
+        <Kpi label="שיעור סגירה" value={view.winRate === null ? 'אין נתון' : `${view.winRate.toLocaleString('he-IL')}%`} meaning="מתוך ההצעות שנסגרו ב־90 הימים האחרונים." tone={view.winRate === null ? 'neutral' : view.winRate < 40 ? 'bad' : 'good'} />
+        <Kpi label="ימים לסגירה" value={view.avgDaysToClose == null ? 'אין נתון' : view.avgDaysToClose.toLocaleString('he-IL')} meaning="ממוצע מהשליחה ועד הסגירה." tone="neutral" />
       </KpiRow>
-      <section className="mrk-card">
-        <h2>הצעות פתוחות לפי גיל</h2>
-        {view.openCount === 0 ? (
-          <Missing text="אין הצעות פתוחות." />
-        ) : (
-          <svg viewBox="0 0 520 160" width="100%" height="160" role="img" aria-label="הצעות פתוחות לפי גיל ולפי חברה">
-            {view.chart.map((row, rowIndex) =>
-              row.buckets.map((bucket, bucketIndex) => {
-                const height = (bucket.count / max) * 90;
-                const x = 30 + rowIndex * 160 + bucketIndex * 36;
-                return <rect key={`${row.company}-${bucket.bucket}`} x={x} y={120 - height} width="28" height={height} fill="var(--accent)" />;
-              }),
-            )}
-          </svg>
-        )}
-        <p className="mrk-empty">
-          {view.chart.map((row) => `${row.company}: ${row.buckets.map((bucket) => `${bucket.bucket} ${bucket.count.toLocaleString('he-IL')}`).join(', ')}`).join(' · ')}
-        </p>
-      </section>
       <Attention
-        items={view.rows
+        items={fresh
           .filter((row) => row.urgency === 'risk' || row.urgency === 'follow')
           .slice(0, 3)
-          .map((row) => ({ title: row.client, reason: `${row.urgencyLabel} · ${row.daysSinceUpdate.toLocaleString('he-IL')} ימים` }))}
+          .map((row) => ({ title: row.client, reason: `${row.urgencyLabel} · ${formatInsightWhen(row.updatedAt, now)}` }))}
       />
       {view.rows.length === 0 && <Missing text="אין הצעות בחברה שנבחרה." />}
-      <Details>
-        <ul className="mrk-attention">
-          {view.rows.map((row) => (
-            <li key={row.id}>
-              <strong>{row.client}</strong>
-              <span>
-                {row.company} · {row.stageLabel} · {row.amount == null ? 'אין סכום' : formatCompactHe(row.amount)} · נשלחה לפני {row.daysSinceSent.toLocaleString('he-IL')} ימים · עודכן לפני {row.daysSinceUpdate.toLocaleString('he-IL')} ימים
-                {row.matched ? ' · התאמה משוערת' : ''}
-                {row.urgency === 'risk' || row.urgency === 'follow' ? ` · ${row.urgencyLabel}` : ''}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Details>
+      <InsightBoard
+        groups={companies.map((name) => ({
+          title: name,
+          items: fresh.filter((row) => row.company === name).map(toItem),
+        }))}
+      />
+      {stale.length !== 0 && (
+        <Details>
+          <h2>כנראה לא מעודכן</h2>
+          <InsightBoard groups={[{ title: 'לא עודכנו יותר מ־60 יום', items: stale.map(toItem) }]} />
+        </Details>
+      )}
     </Screen>
   );
 }

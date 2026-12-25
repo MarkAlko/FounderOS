@@ -4,6 +4,8 @@ import { riskScore } from '@/lib/sales-projects';
 import { RISK_WEIGHTS } from '@/lib/metrics/definitions';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { Situation } from '@/components/mrk/Situation';
+import { projectsInsight } from '@/lib/insights/summaries';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +20,7 @@ export default function RiskPage() {
   return (
     <Screen title="סיכון" summary="ציון בין 0 ל־100 לכל פרויקט, עם הסיבה לידו.">
       <SourceFreshness ids={['finance', 'monday', 'whatsapp']} />
+      <Situation sentences={projectsInsight()} />
       <KpiRow>
         <Kpi label="פרויקטים" value={rows.length.toLocaleString('he-IL')} compare="עם ציון" />
         <Kpi label="מעל 60" value={rows.filter((row) => row.score > 60).length.toLocaleString('he-IL')} compare="דורש טיפול" />

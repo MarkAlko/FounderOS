@@ -13,6 +13,7 @@ import { readMondaySnapshot, snapshotReads } from '@/lib/monday-snapshot';
 import { isFilming } from '@/lib/demo-mode';
 import { Missing, Screen } from '@/components/mrk/Screen';
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { Situation } from '@/components/mrk/Situation';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,7 @@ async function TasksPage(query?: { searchParams?: { range?: string; task?: strin
     return (
       <Screen title="משימות" summary="משימות פתוחות מתוך תמונת המצב שנקלטה.">
         <SourceFreshness ids={['monday']} />
+        <Situation sentences={[{ text: `יש ${snap.tasks.length.toLocaleString('he-IL')} משימות בקובץ שנקלט. סטטוסים באנגלית מוצגים כאן כמו שהם הגיעו, וכדאי לסגור קודם את מה שממתין לאישור.`, href: '/tasks' }]} />
         <MondaySnapshotBadge generatedAt={snap.generatedAt} />
         {reads.tasks && <MondayTasksPanel board={reads.tasks} limit={500} />}
       </Screen>

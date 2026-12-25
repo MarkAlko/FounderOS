@@ -4,6 +4,7 @@ import { campaignsView } from '@/lib/campaigns';
 import { formatCompactHe } from '@/lib/he-format';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { Situation } from '@/components/mrk/Situation';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +25,7 @@ export default function CampaignsPage() {
   return (
     <Screen title="קמפיינים" summary="הוצאה החודש, לידים, ועלות לליד. התאמה לליד ממאנדיי מסומנת כהתאמה משוערת.">
       <SourceFreshness ids={['campaigns', 'monday']} />
+      <Situation sentences={[{ text: `יש ${view.rows.length.toLocaleString('he-IL')} קמפיינים בקובץ שנקלט.`, href: '/campaigns' }]} />
       <KpiRow>
         <Kpi label="הוצאה החודש" value={formatCompactHe(view.spend ?? 0)} compare="סכום הקמפיינים שעודכנו החודש" />
         <Kpi label="לידים" value={(view.leads ?? 0).toLocaleString('he-IL')} compare="מתוך הקמפיינים" />

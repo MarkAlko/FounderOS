@@ -3,6 +3,8 @@ import { formatDateHe } from '@/lib/he-format';
 import { redactPii } from '@/lib/pii';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { Situation } from '@/components/mrk/Situation';
+import { teamInsight } from '@/lib/insights/summaries';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +15,7 @@ export default function MeetingsPage() {
   return (
     <Screen title="פגישות" summary="סיכומי פגישות, החלטות ומשימות. מועד חופשי מוצג כמו שנכתב.">
       <SourceFreshness ids={['timeless']} />
+      <Situation sentences={teamInsight().filter((sentence) => sentence.href === '/meetings')} />
       <KpiRow>
         <Kpi label="פגישות" value={snap ? meetings.length.toLocaleString('he-IL') : 'אין נתון'} compare="בחלון האחרון" />
         <Kpi label="משימות" value={snap ? actions.length.toLocaleString('he-IL') : 'אין נתון'} compare="מתוך הסיכומים" />

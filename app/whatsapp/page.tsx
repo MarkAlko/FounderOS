@@ -3,6 +3,8 @@ import { formatDateHe } from '@/lib/he-format';
 import { redactPii } from '@/lib/pii';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { Situation } from '@/components/mrk/Situation';
+import { teamInsight } from '@/lib/insights/summaries';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +14,7 @@ export default function WhatsappPage() {
   return (
     <Screen title="וואטסאפ" summary="פניות פתוחות מהוואטסאפ העסקי. אין מענה מהמסך.">
       <SourceFreshness ids={['whatsapp']} />
+      <Situation sentences={teamInsight().filter((sentence) => sentence.href === '/whatsapp')} />
       <KpiRow>
         <Kpi label="פתוחות" value={snap ? open.length.toLocaleString('he-IL') : 'אין נתון'} compare="בחלון האחרון" />
       </KpiRow>

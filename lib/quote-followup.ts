@@ -19,7 +19,7 @@ import { HEALTH_THRESHOLDS } from '@/lib/health-thresholds';
 import type { MondaySnapshot } from '@/lib/monday-snapshot';
 import type { SumitSnapshot } from '@/lib/management-snapshots';
 import { fuzzyMatch } from '@/lib/sales-projects';
-import { redactPii } from '@/lib/pii';
+import { displayName } from '@/lib/pii';
 
 const DAY = 86_400_000;
 export const QUOTE_COMPANIES = ['מ.ר.ק ביצוע', 'סופרווד ישראל', 'דגל העתיד'] as const;
@@ -40,9 +40,9 @@ export const QUOTE_STAGE_LABEL: Record<QuoteStage, string> = {
 export const MONDAY_STAGE_RULES: { stage: QuoteStage; match: RegExp }[] = [
   { stage: 'lost', match: /lost|הפסד|נדח|לא רלוונטי/i },
   { stage: 'won', match: /won|נסגר|אושר|הומר|שולם/i },
-  { stage: 'negotiation', match: /משא|מו״מ|מו"מ|negotiat/i },
-  { stage: 'followup', match: /מעקב|follow/i },
-  { stage: 'draft', match: /draft|טיוטה/i },
+  { stage: 'negotiation', match: /משא|מו״מ|מו"מ|negotiat|ממתין להחלטת/i },
+  { stage: 'followup', match: /מעקב|follow|בטיפול/i },
+  { stage: 'draft', match: /draft|טיוטה|יש להכין/i },
   { stage: 'sent', match: /.*/ },
 ];
 
@@ -57,7 +57,7 @@ export function sumitQuoteStage(status: 'draft' | 'sent' | 'approved'): QuoteSta
 }
 
 function clean(value: string | null | undefined): string {
-  return redactPii(value ?? '').slice(0, 120);
+  return displayName(value, 'לקוח');
 }
 
 function daysSince(iso: string, now: Date): number {
@@ -93,6 +93,7 @@ export type FollowUpQuote = {
   urgencyLabel: string;
   matched: boolean;
   updatedAt: string;
+  stale: boolean;
 };
 
 function urgencyOf(stage: QuoteStage, daysSinceUpdate: number): { urgency: QuoteUrgency; label: string } {
@@ -122,6 +123,7 @@ export function quotesFollowUp(monday: MondaySnapshot | null, sumit: SumitSnapsh
       urgencyLabel: urgency.label,
       matched: false,
       updatedAt: quote.updatedAt,
+      stale: daysSinceUpdate > HEALTH_THRESHOLDS.staleDays,
     };
   });
 
@@ -150,6 +152,7 @@ export function quotesFollowUp(monday: MondaySnapshot | null, sumit: SumitSnapsh
       urgencyLabel: urgency.label,
       matched: false,
       updatedAt: quote.date,
+      stale: daysSinceUpdate > HEALTH_THRESHOLDS.staleDays,
     });
   }
 

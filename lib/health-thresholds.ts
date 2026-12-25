@@ -24,6 +24,8 @@ export const HEALTH_THRESHOLDS = {
   botsActive: { green: 1 },
   /** הצעה פתוחה בלי עדכון. 7 ימים = דורש מעקב, 21 ימים = בסיכון. */
   quoteFollowUp: { needsDays: 7, riskDays: 21 },
+  /** הצעה או תשלום בלי עדכון יותר מזה עוברים ל"כנראה לא מעודכן". */
+  staleDays: 60,
   /** ימי המתנה להתראה. */
   alerts: {
     quoteDays: 7,

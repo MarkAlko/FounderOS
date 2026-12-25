@@ -2,6 +2,8 @@ import { Attention, Details, Kpi, KpiRow, Screen } from '@/components/mrk/Screen
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
 import { answerFromSnapshots, maybeGemini } from '@/lib/ask';
 import { sourceStatuses } from '@/lib/sources';
+import { Situation } from '@/components/mrk/Situation';
+import { homeInsights } from '@/lib/insights/summaries';
 
 const LABEL: Record<string, string> = {
   monday: 'מאנדיי',
@@ -29,6 +31,7 @@ async function AskPage(query?: { searchParams?: { q?: string } | Promise<{ q?: s
   return (
     <Screen title="שאל את המערכת" summary="שאלה בעברית על הקבצים שכבר נקלטו. אין שליחה החוצה, אלא אם מפתח התשובות מוגדר.">
       <SourceFreshness ids={sources.map((source) => source.id)} />
+      <Situation sentences={homeInsights().slice(0, 3)} />
       <form className="mrk-card" action="/ask" method="get">
         <label htmlFor="q">השאלה</label>
         <input id="q" name="q" defaultValue={question} placeholder="למשל: כמה כסף לגבייה" />

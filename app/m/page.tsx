@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { mrkHomeModel } from '@/lib/mrk-home';
 import { Attention, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { Situation } from '@/components/mrk/Situation';
+import { homeInsights } from '@/lib/insights/summaries';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +12,7 @@ export default function MobileBriefPage() {
   return (
     <Screen title="תדריך" summary={`${model.greeting}. המספרים של היום, ומה שמחכה.`}>
       <SourceFreshness ids={['monday', 'finance', 'calendar']} />
+      <Situation sentences={homeInsights()} />
       <KpiRow>
         <Kpi label="מזומן ידוע" value={model.cash ?? 'אין נתון'} compare="חשבונות עדכניים" href="/cashflow" />
         <Kpi label="כסף לגבייה" value={model.collect ?? 'אין נתון'} compare="בקשות פתוחות" href="/collections" />

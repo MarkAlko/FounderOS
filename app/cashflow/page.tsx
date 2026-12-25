@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import { readFinanceSnapshot, readSumitSnapshot } from '@/lib/management-snapshots';
-import { cashflowForecast, compactOrMissing, moneyLabel } from '@/lib/money-screens';
+import { cashflowForecast, moneyLabel } from '@/lib/money-screens';
 import { formatDateHe } from '@/lib/he-format';
 import { jerusalemDay } from '@/lib/snapshot-copy';
 import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
 import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { Situation } from '@/components/mrk/Situation';
+import { moneyInsight } from '@/lib/insights/summaries';
+import { formatInsightMoney, formatInsightWhen } from '@/lib/insights/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,13 +28,20 @@ export default async function CashflowPage({ searchParams }: { searchParams?: Pr
   const weak = forecast.weeks.filter((week) => week.flag).slice(0, 3);
   const max = Math.max(1, ...forecast.weeks.map((week) => Math.abs(week.close)));
   return (
-    <Screen title="תזרים" summary="תחזית ל־13 שבועות. יתרה ישנה מוצגת ואינה נספרת, ותשלום מהעבר לא נגרע בלי בדיקה.">
+    <Screen title="תזרים" summary="כמה כסף יש, ומה צפוי לצאת ולהיכנס.">
       <SourceFreshness ids={['finance']} />
+      <Situation sentences={moneyInsight()} />
       <KpiRow>
-        <Kpi label="יתרת פתיחה" value={forecast.cash.hasFresh ? compactOrMissing(forecast.cash.opening) : 'אין נתון'} compare={forecast.cash.asOf ? `עודכן ${formatDateHe(forecast.cash.asOf)}` : 'אין חשבון עדכני'} />
-        <Kpi label="תשלומים מהעבר" value={forecast.past.count.toLocaleString('he-IL')} compare={moneyLabel(forecast.past.total)} />
-        <Kpi label="משכורות לחודש" value={forecast.payroll ? compactOrMissing(forecast.payroll) : 'אין נתון'} compare="ממוצע החודשים ששולמו" />
-        <Kpi label="שבועות מתחת לסף" value={forecast.weeks.filter((week) => week.flag).length.toLocaleString('he-IL')} compare="הסף מוגדר בהגדרות המדדים" />
+        <Kpi
+          label="יתרת פתיחה"
+          value={forecast.cash.hasFresh ? formatInsightMoney(forecast.cash.opening) : 'אין נתון'}
+          meaning={forecast.cash.hasFresh ? 'רק חשבונות בשקלים שעודכנו השבוע.' : 'אין חשבון עדכני, ולכן אין יתרה לספירה.'}
+          compare={forecast.cash.asOf ? formatInsightWhen(forecast.cash.asOf) : undefined}
+          tone={forecast.cash.hasFresh && forecast.cash.opening > 0 ? 'good' : 'bad'}
+        />
+        <Kpi label="תשלומים מהעבר" value={forecast.past.count.toLocaleString('he-IL')} meaning="נרשמו לפני יותר משבועיים. לא נגרעים בלי בדיקה." compare={formatInsightMoney(forecast.past.total)} tone={forecast.past.count ? 'bad' : 'good'} />
+        <Kpi label="משכורות לחודש" value={forecast.payroll ? formatInsightMoney(forecast.payroll) : 'אין נתון'} meaning="ממוצע החודשים שכבר שולמו." tone="neutral" />
+        <Kpi label="שבועות מתחת לסף" value={forecast.weeks.filter((week) => week.flag).length.toLocaleString('he-IL')} meaning="שבוע שבו היתרה יורדת מתחת לאפס." tone={forecast.weeks.some((week) => week.flag) ? 'bad' : 'good'} />
       </KpiRow>
 
       <section className="mrk-card">
@@ -84,7 +94,7 @@ export default async function CashflowPage({ searchParams }: { searchParams?: Pr
               {forecast.cash.accounts.map((account) => (
                 <tr key={account.accountLabel + account.currency}>
                   <td>{account.accountLabel}</td>
-                  <td>{account.currency}</td>
+                  <td>{account.currency === 'ILS' ? 'שקל' : account.currency === 'USD' ? 'דולר' : account.currency === 'EUR' ? 'אירו' : 'מטבע אחר'}</td>
                   <td>{account.balance.toLocaleString('he-IL')}</td>
                   <td>
                     {formatDateHe(account.asOf)}
@@ -98,7 +108,7 @@ export default async function CashflowPage({ searchParams }: { searchParams?: Pr
         <p>
           סכומים לפי מטבע:{' '}
           {Object.entries(forecast.cash.totals)
-            .map(([currency, total]) => `${currency} ${total.toLocaleString('he-IL')}`)
+            .map(([currency, total]) => `${currency === 'ILS' ? 'שקל' : currency === 'USD' ? 'דולר' : currency === 'EUR' ? 'אירו' : 'מטבע אחר'} ${total.toLocaleString('he-IL')}`)
             .join(' · ') || 'אין'}
         </p>
         <table className="mrk-table">

@@ -4,11 +4,11 @@ import { readMondaySnapshot } from '@/lib/monday-snapshot';
 import { readFinanceSnapshot } from '@/lib/management-snapshots';
 import { formatCompactHe, formatDateHe, greetingHe } from '@/lib/he-format';
 import { jerusalemDay } from '@/lib/snapshot-copy';
-import { redactPii } from '@/lib/pii';
+import { displayName } from '@/lib/pii';
 import { CASHFLOW } from '@/lib/metrics/definitions';
 
 function clean(value: string): string {
-  return redactPii(value).slice(0, 120);
+  return displayName(value);
 }
 
 function openQuote(status: string): boolean {
