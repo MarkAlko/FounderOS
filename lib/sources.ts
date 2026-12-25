@@ -42,6 +42,7 @@ const PAGE_SOURCES: Record<string, string[]> = {
   '/profitability': ['finance'],
   '/finances': ['monday', 'finance'],
   '/quotes': ['monday', 'sumit'],
+  '/quotes/follow-up': ['monday', 'sumit'],
   '/funnel': ['monday'],
   '/campaigns': ['campaigns', 'monday'],
   '/projects': ['finance', 'monday', 'timeless', 'whatsapp'],

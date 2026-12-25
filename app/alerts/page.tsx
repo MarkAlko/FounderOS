@@ -7,6 +7,7 @@ export const dynamic = 'force-dynamic';
 
 const KIND: Record<string, string> = {
   quote: 'הצעות',
+  'quote-followup': 'מעקב הצעות',
   'task-overdue': 'משימות באיחור',
   'task-stale': 'פריטים בלי עדכון',
   lead: 'לידים',

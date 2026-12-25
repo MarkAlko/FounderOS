@@ -66,6 +66,7 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: Handshake,
     items: [
       { href: '/quotes', label: 'הצעות מחיר', icon: Handshake, keywords: 'הצעות מחיר המרה' },
+      { href: '/quotes/follow-up', label: 'מעקב הצעות', icon: Handshake, keywords: 'מעקב הצעות סגירה' },
       { href: '/funnel', label: 'לידים', icon: Handshake, keywords: 'לידים משפך' },
       { href: '/campaigns', label: 'קמפיינים', icon: Handshake, keywords: 'קמפיינים פרסום לידים' },
     ],

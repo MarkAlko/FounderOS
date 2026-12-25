@@ -22,6 +22,8 @@ export const HEALTH_THRESHOLDS = {
   meetings: { green: 12, yellow: 20 },
   /** בוטים פעילים מתוך הסגל. אם אין אף פעיל ויש בוטים, אדום. */
   botsActive: { green: 1 },
+  /** הצעה פתוחה בלי עדכון. 7 ימים = דורש מעקב, 21 ימים = בסיכון. */
+  quoteFollowUp: { needsDays: 7, riskDays: 21 },
   /** ימי המתנה להתראה. */
   alerts: {
     quoteDays: 7,

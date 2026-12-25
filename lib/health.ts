@@ -12,6 +12,7 @@ import { readCampaignsSnapshot, readFinanceSnapshot, readSumitSnapshot, readTime
 import { cashPosition } from '@/lib/money-screens';
 import { riskScore } from '@/lib/sales-projects';
 import { approvalQueue } from '@/lib/team-comms';
+import { quotesFollowUp } from '@/lib/quote-followup';
 import { HEALTH_THRESHOLDS, worseWhenHigh, worseWhenLow, type HealthState } from '@/lib/health-thresholds';
 import { redactPii } from '@/lib/pii';
 import { jerusalemDay } from '@/lib/snapshot-copy';
@@ -31,7 +32,7 @@ export type AlertSeverity = 'high' | 'medium' | 'low';
 
 export type HealthAlert = {
   id: string;
-  kind: 'quote' | 'task-overdue' | 'task-stale' | 'lead' | 'email' | 'bot';
+  kind: 'quote' | 'quote-followup' | 'task-overdue' | 'task-stale' | 'lead' | 'email' | 'bot';
   severity: AlertSeverity;
   reason: string;
   name: string;
@@ -196,6 +197,19 @@ function collectAlerts(bundle: SnapshotBundle, now: Date): HealthAlert[] {
         days: Math.floor(days),
       });
     }
+  }
+
+  const follow = quotesFollowUp(bundle.monday, readSumitSnapshot(), now);
+  for (const quote of follow.rows) {
+    if (quote.urgency !== 'follow' && quote.urgency !== 'risk') continue;
+    alerts.push({
+      id: `quote-followup:${quote.id}`,
+      kind: 'quote-followup',
+      severity: quote.urgency === 'risk' ? 'high' : 'medium',
+      reason: `${quote.urgencyLabel} · בלי עדכון ${quote.daysSinceUpdate} ימים`,
+      name: quote.client,
+      days: quote.daysSinceUpdate,
+    });
   }
 
   for (const bot of bundle.bots?.bots ?? []) {
@@ -372,6 +386,16 @@ export function briefingPayload(now = new Date()) {
     alertCount: report.alerts.length,
     alerts: report.alerts.slice(0, 5),
     cash: briefingCash(now),
+    quotesFollowUp: briefingQuotes(now),
+  };
+}
+
+function briefingQuotes(now: Date) {
+  const view = quotesFollowUp(readMondaySnapshot(), readSumitSnapshot(), now);
+  return {
+    count: view.needsFollowUp,
+    totalAmount: view.followUpAmount,
+    top: view.top,
   };
 }
 

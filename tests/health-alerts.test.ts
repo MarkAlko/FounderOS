@@ -29,7 +29,7 @@ describe('alert rules', () => {
         quotes: [{ id: 'q1', client: 'לקוח', board: 'הצעות', status: 'נשלח', amount: 10, company: '', sentAt: '2026-11-01T10:00:00.000Z', updatedAt: '2026-11-13T10:00:00.000Z' }],
       }),
     }, now);
-    expect(stale.map((alert) => alert.kind)).toEqual(['quote']);
+    expect(stale.map((alert) => alert.kind)).toEqual(['quote', 'quote-followup']);
     expect(stale[0]?.reason).toContain('הצעה בלי עדכון');
     const fresh = computeAlerts({
       ...empty,
@@ -174,7 +174,8 @@ describe('alert rules', () => {
         ],
       }),
     }, now);
-    expect(alerts.map((alert) => alert.id)).toEqual(['quote:newer', 'quote:older']);
+    expect(alerts.filter((alert) => alert.kind === 'quote').map((alert) => alert.id)).toEqual(['quote:newer', 'quote:older']);
+    expect(alerts.some((alert) => alert.kind === 'quote-followup')).toBe(true);
   });
 
   test('items older than 90 days move to the cleanup group, and each kind is capped', () => {
@@ -200,7 +201,7 @@ describe('alert rules', () => {
     const current = computeAlerts(bundle, now);
     const cleanup = computeCleanupAlerts(bundle, now);
     expect(current.some((alert) => alert.id === 'quote:ancient')).toBe(false);
-    expect(cleanup.map((alert) => alert.id)).toEqual(['quote:ancient']);
+    expect(cleanup.map((alert) => alert.id)).toEqual(['quote:ancient', 'quote-followup:monday:ancient']);
     const capped = capAlertsByKind(current);
     expect(capped.totals.quote).toBe(25);
     expect(capped.shown.filter((alert) => alert.kind === 'quote')).toHaveLength(20);

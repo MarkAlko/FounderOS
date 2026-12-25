@@ -47,13 +47,13 @@ describe('modules', () => {
 
   test('off modules leave the sidebar, digit keys and tooltips; an emptied group drops out', () => {
     expect(normalizeOff(['/quotes', '/quotes', '/', '/setup', 42, '/x'])).toEqual(['/quotes']);
-    const off = ['/quotes', '/funnel', '/campaigns'];
+    const off = ['/quotes', '/quotes/follow-up', '/funnel', '/campaigns'];
     const items = visibleGroups(off).flatMap((g) => g.items.map((i) => i.href));
     for (const h of off) expect(items).not.toContain(h);
     expect(digitViewsFor([])).toEqual(DIGIT_VIEWS);
     expect(digitViewsFor(['/cashflow'])).toEqual(['/', '/quotes', '/projects', '/calendar', '/bots', '/ask']);
     expect(navTooltip('/cashflow', 'full', [])?.digit).toBe(2);
-    expect(visibleGroups(['/quotes', '/funnel', '/campaigns']).some((g) => g.id === 'sales')).toBe(false);
+    expect(visibleGroups(['/quotes', '/quotes/follow-up', '/funnel', '/campaigns']).some((g) => g.id === 'sales')).toBe(false);
   });
 
   test('a switched-off page is gated, sub-routes included', () => {
