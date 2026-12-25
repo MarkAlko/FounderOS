@@ -2,6 +2,7 @@ import { RISK_WEIGHTS } from '@/lib/metrics/definitions';
 import type { MondaySnapshot } from '@/lib/monday-snapshot';
 import type { PaymentHistory, ProjectCosts, SumitSnapshot, TimelessSnapshot, WhatsappSnapshot } from '@/lib/management-snapshots';
 import { displayName } from '@/lib/pii';
+import { inferQuoteCompany } from '@/lib/quote-company';
 
 const DAY = 86_400_000;
 
@@ -29,9 +30,13 @@ export function quotesFunnel(monday: MondaySnapshot | null, sumit: SumitSnapshot
     ...(monday?.quotes ?? []).map((quote) => ({
       id: quote.id,
       source: 'monday' as const,
-      company: clean(quote.company) || 'בלי חברה',
+      company: inferQuoteCompany({
+        company: quote.company,
+        board: quote.board,
+        location: monday?.leads.find((lead) => fuzzyMatch(quote.client, lead.name))?.city,
+      }).company,
       client: clean(quote.client),
-      amount: quote.amount,
+      amount: quote.amount > 0 ? quote.amount : 0,
       bucket: mondayBucket(quote.status),
       date: quote.sentAt.slice(0, 10),
       updatedAt: quote.updatedAt,

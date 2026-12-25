@@ -115,6 +115,15 @@ export function computeAlerts(bundle: SnapshotBundle, now: Date): HealthAlert[] 
   return rankAlerts(collectAlerts(bundle, now).filter((alert) => alert.days <= rules.cleanupDays));
 }
 
+/** הפעמון סופר רק התראות מ־30 הימים האחרונים, בלי לידים ישנים. */
+export function bellAlerts(bundle: SnapshotBundle, now: Date): HealthAlert[] {
+  return computeAlerts(bundle, now).filter((alert) => alert.days <= 30 && (alert.kind !== 'lead' || alert.days <= 30));
+}
+
+export function bellLabel(count: number): string {
+  return count > 99 ? '99+' : count.toLocaleString('he-IL');
+}
+
 /** פריטים ישנים מ־90 יום. לא נכנסים לרשימה הראשית. */
 export function computeCleanupAlerts(bundle: SnapshotBundle, now: Date): HealthAlert[] {
   const rules = HEALTH_THRESHOLDS.alerts;

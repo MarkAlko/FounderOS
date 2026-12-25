@@ -53,7 +53,7 @@ export function answerFromSnapshots(question: string, now = new Date()): AskAnsw
   if (/פגיש|יומן/.test(q)) {
     const today = home.meetings.length;
     return {
-      answer: calendar ? `היום יש ${today.toLocaleString('he-IL')} פגישות ביומן.` : 'אין עדיין תמונת יומן.',
+      answer: calendar ? `היום יש ${today === 1 ? 'פגישה אחת' : `${today.toLocaleString('he-IL')} פגישות`} ביומן.` : 'אין עדיין תמונת יומן.',
       sources: calendar ? ['יומן'] : [],
     };
   }

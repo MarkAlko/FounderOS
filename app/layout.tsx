@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import './mrk.css';
-import { computeAlerts, loadSnapshots } from '@/lib/health';
+import { bellAlerts, loadSnapshots } from '@/lib/health';
 import { BRAND } from '@/lib/brand';
 import { MrkSidebar } from '@/components/mrk/MrkSidebar';
 import { MrkTopbar } from '@/components/mrk/MrkTopbar';
@@ -134,7 +134,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <ShellColumn className="os-shell mrk-shell flex min-h-screen min-w-0 flex-col">
             {filming && !anySnapshotPresent() && <DemoBanner locale="he" />}
             <ShellOnly>
-              <MrkTopbar alertCount={computeAlerts(loadSnapshots(), new Date()).length} filming={filming} modes={helpModes()} />
+              <MrkTopbar alertCount={bellAlerts(loadSnapshots(), new Date()).length} filming={filming} modes={helpModes()} />
               {/* Click feedback until the next page commits (perf; components/NavProgress.tsx). */}
               <Suspense fallback={null}>
                 <NavProgress />

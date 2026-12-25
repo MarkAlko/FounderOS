@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { formatInsightMoney, formatInsightWhen } from '@/lib/insights/format';
+import { countHe, formatInsightMoney, formatInsightWhen } from '@/lib/insights/format';
+import { inferQuoteCompany } from '@/lib/quote-company';
+import { bellLabel } from '@/lib/health';
 import { hebrewStatus } from '@/lib/insights/labels';
 import { displayName, redactPii } from '@/lib/pii';
 import { briefingPayload } from '@/lib/health';
@@ -15,6 +17,10 @@ describe('insights', () => {
     expect(hebrewStatus('Working on it')).toBe('בעבודה');
     expect(mondayQuoteStage('יש להכין הצעה')).toBe('draft');
     expect(mondayQuoteStage('ממתין להחלטת לקוח')).toBe('negotiation');
+    expect(countHe(1, 'פגישה אחת', 'פגישות')).toBe('פגישה אחת');
+    expect(inferQuoteCompany({ board: 'מכירות - לידים - מרכז' })).toEqual({ company: 'מ.ר.ק ביצוע', guessed: true });
+    expect(inferQuoteCompany({ location: 'באר שבע' })).toEqual({ company: 'סופרווד ישראל', guessed: true });
+    expect(bellLabel(120)).toBe('99+');
   });
 
   test('digit-only names stay hidden, and the briefing carries summary sentences', () => {

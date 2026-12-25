@@ -1,6 +1,6 @@
 import { readBotsSnapshot } from '@/lib/bots-snapshot';
 import { HEALTH_THRESHOLDS } from '@/lib/health-thresholds';
-import { formatInsightMoney, formatInsightWhen } from '@/lib/insights/format';
+import { countHe, formatInsightMoney, formatInsightWhen } from '@/lib/insights/format';
 import { readFinanceSnapshot, readSumitSnapshot, readTimelessSnapshot, readWhatsappSnapshot } from '@/lib/management-snapshots';
 import { cashflowForecast, cashPosition } from '@/lib/money-screens';
 import { readMondaySnapshot } from '@/lib/monday-snapshot';
@@ -154,7 +154,7 @@ export function calendarInsight(now = new Date()): InsightSentence[] {
   const today = jerusalemDay(now);
   const count = calendar.events.filter((event) => jerusalemDay(new Date(event.start)) === today).length;
   return [{
-    text: count ? `היום יש ${count.toLocaleString('he-IL')} פגישות ביומן.` : 'אין פגישות ביומן להיום.',
+    text: count ? `היום יש ${countHe(count, 'פגישה אחת', 'פגישות')} ביומן.` : 'אין פגישות ביומן להיום.',
     href: '/calendar',
   }];
 }

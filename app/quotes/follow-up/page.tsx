@@ -41,7 +41,7 @@ async function FollowUpPage(query?: { searchParams?: { company?: string } | Prom
         ? `${row.urgencyLabel}: עברו ${row.daysSinceUpdate.toLocaleString('he-IL')} ימים בלי עדכון.`
         : 'ההצעה פתוחה ועודכנה לאחרונה.',
     action: row.stage === 'draft' ? 'להכין את ההצעה' : 'לעדכן סטטוס במאנדיי או להתקשר ללקוח',
-    meta: `${row.company} · ${row.stageLabel}${row.amount == null ? '' : ` · ${formatInsightMoney(row.amount)}`}${row.matched ? ' · התאמה משוערת' : ''}`,
+    meta: `${row.company}${row.companyGuessed ? ' · התאמה משוערת' : ''} · ${row.stageLabel}${row.amount == null ? '' : ` · ${formatInsightMoney(row.amount)}`}${row.matched ? ' · התאמה משוערת' : ''}`,
     timeline: [`נשלחה ${formatInsightWhen(row.updatedAt, now)}`, `עדכון אחרון ${formatInsightWhen(row.updatedAt, now)}`],
     related: row.matched ? ['התאמה משוערת להצעה ממערכת ההצעות'] : [],
     source: row.id.startsWith('sumit:') ? 'מערכת ההצעות' : 'מאנדיי',
@@ -68,8 +68,8 @@ async function FollowUpPage(query?: { searchParams?: { company?: string } | Prom
           tone={fresh.length < 16 ? 'neutral' : 'bad'}
         />
         <Kpi label="דורש מעקב" value={view.needsFollowUp.toLocaleString('he-IL')} meaning="7 ימים ומעלה בלי עדכון. זה דורש טיפול." tone={view.needsFollowUp ? 'bad' : 'good'} />
-        <Kpi label="שיעור סגירה" value={view.winRate === null ? 'אין נתון' : `${view.winRate.toLocaleString('he-IL')}%`} meaning="מתוך ההצעות שנסגרו ב־90 הימים האחרונים." tone={view.winRate === null ? 'neutral' : view.winRate < 40 ? 'bad' : 'good'} />
-        <Kpi label="ימים לסגירה" value={view.avgDaysToClose == null ? 'אין נתון' : view.avgDaysToClose.toLocaleString('he-IL')} meaning="ממוצע מהשליחה ועד הסגירה." tone="neutral" />
+        <Kpi label="שיעור סגירה" value={view.winRate === null ? 'אין מספיק נתונים' : `${view.winRate.toLocaleString('he-IL')}%`} meaning={view.winRateReason ?? 'מתוך הצעות מאנדיי שנסגרו או נדחו ב־90 הימים האחרונים.'} tone={view.winRate === null ? 'neutral' : view.winRate < 40 ? 'bad' : 'good'} />
+        <Kpi label="ימים לסגירה" value={view.avgDaysToClose === null ? 'אין מספיק נתונים' : view.avgDaysToClose.toLocaleString('he-IL')} meaning={view.closeDaysReason ?? 'ממוצע מהשליחה ועד הסגירה.'} tone="neutral" />
       </KpiRow>
       <Attention
         items={fresh

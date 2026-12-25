@@ -45,8 +45,9 @@ describe('quote follow-up', () => {
     expect(view.rows.some((row) => row.id === 'sumit:s1')).toBe(false);
     expect(view.rows.find((row) => row.id === 'monday:q1')?.urgencyLabel).toBe('דורש מעקב');
     expect(view.rows.find((row) => row.id === 'monday:q2')?.urgencyLabel).toBe('בסיכון');
-    expect(view.winRate).toBe(100);
-    expect(view.avgDaysToClose).toBe(19);
+    expect(view.winRate).toBeNull();
+    expect(view.avgDaysToClose).toBeNull();
+    expect(view.winRateReason).toContain('פחות מ־3');
     expect(JSON.stringify(view.top)).not.toMatch(/@|050/);
   });
 

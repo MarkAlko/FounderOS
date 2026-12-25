@@ -19,6 +19,7 @@ import { HEALTH_THRESHOLDS } from '@/lib/health-thresholds';
 import type { MondaySnapshot } from '@/lib/monday-snapshot';
 import type { SumitSnapshot } from '@/lib/management-snapshots';
 import { fuzzyMatch } from '@/lib/sales-projects';
+import { inferQuoteCompany } from '@/lib/quote-company';
 import { displayName } from '@/lib/pii';
 
 const DAY = 86_400_000;
@@ -66,10 +67,7 @@ function daysSince(iso: string, now: Date): number {
   return Math.max(0, Math.floor((now.getTime() - at) / DAY));
 }
 
-function companyOf(value: string): string {
-  const hit = QUOTE_COMPANIES.find((company) => value.includes(company));
-  return hit ?? (value.trim() ? clean(value) : 'בלי חברה');
-}
+export { inferQuoteCompany } from '@/lib/quote-company';
 
 function amountsMatch(left: number | null, right: number | null): boolean {
   if (left == null || right == null) return false;
@@ -94,6 +92,8 @@ export type FollowUpQuote = {
   matched: boolean;
   updatedAt: string;
   stale: boolean;
+  companyGuessed: boolean;
+  sentAt: string;
 };
 
 function urgencyOf(stage: QuoteStage, daysSinceUpdate: number): { urgency: QuoteUrgency; label: string } {
@@ -110,11 +110,15 @@ export function quotesFollowUp(monday: MondaySnapshot | null, sumit: SumitSnapsh
     const stage = mondayQuoteStage(quote.status);
     const daysSinceUpdate = daysSince(quote.updatedAt, now);
     const urgency = urgencyOf(stage, daysSinceUpdate);
+    const lead = (monday?.leads ?? []).find((row) => fuzzyMatch(quote.client, row.name));
+    const inferred = inferQuoteCompany({ company: quote.company, board: quote.board, location: lead?.city });
     return {
       id: `monday:${quote.id}`,
       client: clean(quote.client) || 'לקוח',
-      company: companyOf(quote.company),
-      amount: Number.isFinite(quote.amount) ? quote.amount : null,
+      company: inferred.company,
+      companyGuessed: inferred.guessed,
+      sentAt: quote.sentAt,
+      amount: Number.isFinite(quote.amount) && quote.amount > 0 ? quote.amount : null,
       stage,
       stageLabel: QUOTE_STAGE_LABEL[stage],
       daysSinceSent: daysSince(quote.sentAt, now),
@@ -143,7 +147,9 @@ export function quotesFollowUp(monday: MondaySnapshot | null, sumit: SumitSnapsh
       id: `sumit:${quote.id}`,
       client,
       company: quote.company,
-      amount,
+      companyGuessed: false,
+      sentAt: quote.date,
+      amount: amount != null && amount > 0 ? amount : null,
       stage,
       stageLabel: QUOTE_STAGE_LABEL[stage],
       daysSinceSent: daysSince(quote.date, now),
@@ -161,9 +167,12 @@ export function quotesFollowUp(monday: MondaySnapshot | null, sumit: SumitSnapsh
   const openAmount = open.reduce((sum, row) => sum + (row.amount ?? 0), 0);
   const openWithAmount = open.filter((row) => row.amount != null).length;
   const needsFollowUp = open.filter((row) => row.urgency === 'follow' || row.urgency === 'risk');
-  const closed90 = filtered.filter((row) => (row.stage === 'won' || row.stage === 'lost') && daysSince(row.updatedAt, now) <= 90);
+  const closed90 = filtered.filter((row) => row.id.startsWith('monday:') && (row.stage === 'won' || row.stage === 'lost') && daysSince(row.updatedAt, now) <= 90);
   const won90 = closed90.filter((row) => row.stage === 'won');
-  const closeDays = won90.map((row) => Math.max(0, row.daysSinceSent - row.daysSinceUpdate));
+  const closeDays = won90
+    .filter((row) => row.sentAt && row.updatedAt && row.daysSinceSent > row.daysSinceUpdate)
+    .map((row) => row.daysSinceSent - row.daysSinceUpdate);
+  const enoughClosed = closed90.length >= 3 && won90.length > 0 && closed90.some((row) => row.stage === 'lost');
   const buckets = ['0–6', '7–20', '21+'] as const;
   const chart = QUOTE_COMPANIES.map((name) => ({
     company: name,
@@ -182,8 +191,10 @@ export function quotesFollowUp(monday: MondaySnapshot | null, sumit: SumitSnapsh
     openAmount: openWithAmount ? openAmount : null,
     needsFollowUp: needsFollowUp.length,
     followUpAmount: needsFollowUp.some((row) => row.amount != null) ? needsFollowUp.reduce((sum, row) => sum + (row.amount ?? 0), 0) : null,
-    winRate: closed90.length ? Math.round((won90.length / closed90.length) * 1000) / 10 : null,
-    avgDaysToClose: closeDays.length ? Math.round(closeDays.reduce((sum, days) => sum + days, 0) / closeDays.length) : null,
+    winRate: enoughClosed ? Math.round((won90.length / closed90.length) * 1000) / 10 : null,
+    winRateReason: enoughClosed ? null : closed90.length < 3 ? 'יש פחות מ־3 הצעות שנסגרו או נדחו במאנדיי ב־90 הימים האחרונים.' : 'חסרות הצעות שנסגרו או נדחו, ולכן אין שיעור אמין.',
+    avgDaysToClose: closeDays.length >= 3 ? Math.round(closeDays.reduce((sum, days) => sum + days, 0) / closeDays.length) : null,
+    closeDaysReason: closeDays.length >= 3 ? null : 'אין מספיק הצעות שנסגרו עם תאריך שליחה ותאריך סגירה שונים.',
     chart,
     top: needsFollowUp
       .slice()

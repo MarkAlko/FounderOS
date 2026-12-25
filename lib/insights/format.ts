@@ -29,6 +29,11 @@ export function formatInsightWhen(iso: string | null | undefined, now = new Date
   return `בעוד ${Math.abs(days).toLocaleString('he-IL')} ימים`;
 }
 
+export function countHe(count: number, one: string, many: string): string {
+  if (count === 1) return one;
+  return `${count.toLocaleString('he-IL')} ${many}`;
+}
+
 export function trendArrow(current: number | null, previous: number | null): string | null {
   if (current == null || previous == null) return null;
   if (current > previous) return '↑';
