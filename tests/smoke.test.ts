@@ -72,6 +72,25 @@ const PAGES: PageEntry[] = [
   { file: 'trading/page.tsx', load: () => import('@/app/trading/page'), props: { searchParams: {} } },
   { file: 'funnel/page.tsx', load: () => import('@/app/funnel/page'), props: { searchParams: {} } },
   { file: 'inbox/page.tsx', load: () => import('@/app/inbox/page') },
+  { file: 'health/page.tsx', load: () => import('@/app/health/page') },
+  { file: 'alerts/page.tsx', load: () => import('@/app/alerts/page') },
+  { file: 'cashflow/page.tsx', load: () => import('@/app/cashflow/page'), props: { searchParams: Promise.resolve({}) } },
+  { file: 'collections/page.tsx', load: () => import('@/app/collections/page') },
+  { file: 'profitability/page.tsx', load: () => import('@/app/profitability/page') },
+  { file: 'quotes/page.tsx', load: () => import('@/app/quotes/page') },
+  { file: 'quotes/follow-up/page.tsx', load: () => import('@/app/quotes/follow-up/page') },
+  { file: 'projects/page.tsx', load: () => import('@/app/projects/page') },
+  { file: 'risk/page.tsx', load: () => import('@/app/risk/page') },
+  { file: 'calendar/page.tsx', load: () => import('@/app/calendar/page') },
+  { file: 'campaigns/page.tsx', load: () => import('@/app/campaigns/page') },
+  { file: 'meetings/page.tsx', load: () => import('@/app/meetings/page') },
+  { file: 'whatsapp/page.tsx', load: () => import('@/app/whatsapp/page') },
+  { file: 'bots/page.tsx', load: () => import('@/app/bots/page') },
+  { file: 'approvals/page.tsx', load: () => import('@/app/approvals/page') },
+  { file: 'ask/page.tsx', load: () => import('@/app/ask/page') },
+  { file: 'metrics-definitions/page.tsx', load: () => import('@/app/metrics-definitions/page') },
+  { file: 'trends/page.tsx', load: () => import('@/app/trends/page') },
+  { file: 'm/page.tsx', load: () => import('@/app/m/page') },
   { file: 'workflows/page.tsx', load: () => import('@/app/workflows/page') },
   { file: 'integrations/page.tsx', load: () => import('@/app/integrations/page') },
   { file: 'integrations/whatsapp/page.tsx', load: () => import('@/app/integrations/whatsapp/page') },
@@ -206,7 +225,7 @@ describe('Creative Engine states render', () => {
 
   test('/adpilot?ad= with an id that is nowhere still renders (the toast is client-side)', async () => {
     const { default: Page } = await import('@/app/adpilot/page');
-    const html = await withEmptyStores(async () => renderToStaticMarkup(Page({ searchParams: { ad: 'not-stored' } }) as ReactElement));
+    const html = await withEmptyStores(async () => renderToStaticMarkup((await Page({ searchParams: { ad: 'not-stored' } })) as ReactElement));
     // Classic renders the [data-adpilot] deck, the GladOS style its .ap-g page (lib/g-ready.ts)
     expect(html).toMatch(/data-adpilot|class="g-page ap-g"/);
   }, 20_000);

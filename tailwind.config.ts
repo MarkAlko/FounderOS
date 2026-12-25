@@ -44,7 +44,7 @@ const config: Config = {
         // headings, body, numerals — and Geist Mono does the system work
         // (ids, timestamps, code surfaces). Same family, so the voices never
         // clash. Brockmann + SF Pro retired with the Monolith skins.
-        sans: ['var(--font-sans)', 'Geist', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-heebo)', 'Heebo', 'var(--font-sans)', 'sans-serif'],
         mono: ['var(--font-mono)', '"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       borderRadius: {

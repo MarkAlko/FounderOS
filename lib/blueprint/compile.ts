@@ -131,6 +131,8 @@ const SURFACE_ICON: Record<string, string> = {
   '/': 'home',
   '/wizard': 'wand-2',
   '/inbox': 'message-square',
+  '/health': 'activity',
+  '/alerts': 'bell',
   '/funnel': 'filter',
   '/brand-deals': 'handshake',
   '/workflows': 'workflow',
@@ -157,6 +159,20 @@ const SURFACE_ICON: Record<string, string> = {
   '/lab': 'flask-conical',
   '/clients': 'briefcase',
   '/lead-magnets': 'magnet',
+  '/cashflow': 'wallet',
+  '/collections': 'wallet',
+  '/profitability': 'wallet',
+  '/quotes': 'handshake',
+  '/quotes/follow-up': 'handshake',
+  '/campaigns': 'handshake',
+  '/projects': 'list-checks',
+  '/risk': 'activity',
+  '/calendar': 'list',
+  '/meetings': 'list',
+  '/whatsapp': 'message-circle',
+  '/bots': 'users',
+  '/approvals': 'list-checks',
+  '/ask': 'message-square',
 };
 
 /** Obvious surface→store reads the operator named explicitly. Every other surface
@@ -168,7 +184,26 @@ const SURFACE_STORE_EDGES: Record<string, string[]> = {
   '/lab': ['store-lab'],
 };
 
-const ALL_NAV = NAV_ITEMS;
+const HIDDEN_SURFACES = [
+  '/brand-deals',
+  '/adpilot',
+  '/wizard',
+  '/brain',
+  '/lab',
+  '/agents',
+  '/trading',
+  '/social',
+  '/database',
+  '/blueprint',
+] as const;
+
+const ALL_NAV = [
+  ...NAV_ITEMS,
+  ...HIDDEN_SURFACES.filter((href) => !NAV_ITEMS.some((item) => item.href === href)).map((href) => ({
+    href,
+    label: href,
+  })),
+];
 
 function surfaceSlug(href: string): string {
   return href === '/' ? 'home' : href.replace(/^\//, '').replace(/\//g, '-');

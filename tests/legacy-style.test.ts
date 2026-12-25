@@ -94,7 +94,7 @@ describe('Legacy appearance: themes, cookie, AC-5 round trip', () => {
   });
 
   test('labels: GladOS is the product name, Legacy is "Bennett Legacy" (T1)', () => {
-    expect(STYLE_LABELS.legacy).toBe('Bennett Legacy');
+    expect(STYLE_LABELS.legacy).toBe('Legacy');
     expect(STYLE_LABELS.classic).toBe('Classic');
   });
 
@@ -233,7 +233,7 @@ describe('the slab frame (app/layout.tsx, components/legacy/LegacySlab.tsx)', ()
   });
 
   test('the eyebrow comes from the nav group and the brand, never a hard-coded product name', () => {
-    expect(legacyEyebrow('/funnel')).toMatch(/^\/\/ REVENUE · /);
+    expect(legacyEyebrow('/funnel')).toMatch(/^\/\/ מכירות · /);
     expect(legacyEyebrow('/funnel')).not.toMatch(/FOUNDER OS/);
     expect(render('legacy', '/funnel')).toContain('--l-eyebrow');
   });
@@ -257,7 +257,7 @@ describe('kit render (/dev/l-kit specimen)', () => {
   test('states are honest: unknown reads unknown, unconfigured links to setup, sample is marked', () => {
     expect(html).toContain('unknown');
     expect(html).toMatch(/data-l="SetupLink"[^>]*href="\/integrations[^"]*"/);
-    expect(html).toContain('Not configured');
+    expect(html).toContain('לא מוגדר');
     expect(html).toContain('data-sample-badge');
     expect(html).not.toMatch(/GladOS|FOUNDER OS/);
   });

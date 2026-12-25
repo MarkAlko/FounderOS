@@ -7,9 +7,20 @@ import { sampleSpendRows, spendReport, type SpendCard } from '@/lib/spend-report
 import type { LedgerRow } from '@/lib/statements';
 import { FinancesClient, type FinancesAccount, type FinancesClientProps } from './FinancesClient';
 import { FinancesG } from './FinancesG';
+import { loadMonday } from '@/lib/connectors/monday';
+import { MondayFinancePanel, MondaySnapshotBadge } from '@/components/live/LivePanels';
+import { readMondaySnapshot, snapshotReads } from '@/lib/monday-snapshot';
+import { Screen, Kpi, KpiRow, Details, Missing } from '@/components/mrk/Screen';
+import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { Situation } from '@/components/mrk/Situation';
+import { moneyInsight } from '@/lib/insights/summaries';
+import { formatCompactHe } from '@/lib/he-format';
+import { readFinanceSnapshot } from '@/lib/management-snapshots';
 import { getAppearance } from '@/lib/appearance-server';
 import { treeFor } from '@/lib/appearance';
 import { isFilming } from '@/lib/demo-mode';
+import { getLocale } from '@/lib/locale-server';
+import { t } from '@/lib/messages';
 import { runtimeEnv } from '@/lib/creds';
 import {
   FINANCE_DEMO_TOTAL_USD,
@@ -25,9 +36,46 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-export default async function FinancesPage(route: { searchParams?: { sample?: string } }) {
+async function FinancesPage(query?: { searchParams?: { sample?: string } }): Promise<React.ReactNode>;
+async function FinancesPage(query: { searchParams?: Promise<{ sample?: string }> }): Promise<React.ReactNode>;
+async function FinancesPage(query?: { searchParams?: { sample?: string } | Promise<{ sample?: string }> }): Promise<React.ReactNode> {
+  const snap = readMondaySnapshot();
+  const money = readFinanceSnapshot();
+  if (snap || money) {
+    const reads = snap ? snapshotReads(snap) : null;
+    const openQuotes = (snap?.quotes ?? []).filter((quote) => !/won|נסגר|lost|הפסד/i.test(quote.status));
+    const quoteTotal = openQuotes.reduce((sum, quote) => sum + quote.amount, 0);
+    return (
+      <Screen title="כסף" summary="סיכום הכסף שנקלט: הצעות פתוחות, גבייה, ויתרות כשיש להן תאריך עדכני.">
+        <SourceFreshness ids={['monday', 'finance']} />
+        <Situation sentences={moneyInsight()} />
+        <KpiRow>
+          <Kpi label="הצעות פתוחות" value={snap ? formatCompactHe(quoteTotal) : 'אין נתון'} compare="סכום ההצעות שעדיין לא נסגרו" href="/quotes" />
+          <Kpi
+            label="בקשות גבייה"
+            value={money?.receivables ? money.receivables.summary.openCount.toLocaleString('he-IL') : 'אין נתון'}
+            compare={money?.receivables && money.receivables.summary.openWithAmount === 0 ? 'חסרים סכומים בבקשות הגבייה' : 'בקשות פתוחות'}
+            href="/collections"
+          />
+          <Kpi label="תזרים" value="לפרטים" compare="תחזית 13 שבועות" href="/cashflow" />
+        </KpiRow>
+        {!snap && !money && <Missing text="אין עדיין נתוני כסף." />}
+        <Details>
+          {snap && <MondaySnapshotBadge generatedAt={snap.generatedAt} />}
+          {reads?.finance && <MondayFinancePanel summary={reads.finance} />}
+        </Details>
+      </Screen>
+    );
+  }
+  if (isFilming()) {
+    return (
+      <Screen title="כסף" summary="אין עדיין קובץ כסף שנקלט. המסך לא מציג ספרים לדוגמה.">
+        <Missing text="אין עדיין נתוני כסף אמיתיים." />
+      </Screen>
+    );
+  }
+  const searchParams = await query?.searchParams;
   // tolerant of a bare call (tests/smoke.test.ts renders pages without props)
-  const searchParams = route?.searchParams;
   const stripeKeyed = configuredProcessors(runtimeEnv()).some((p) => p.id === 'stripe' && p.configured);
 
   // Stripe is only "live" when the API actually answers — a present-but-invalid
@@ -154,7 +202,19 @@ export default async function FinancesPage(route: { searchParams?: { sample?: st
     maxAccount,
     maxCategory,
     spend,
+    sample: filming,
+    title: t(await getLocale(), 'page.finances'),
+    eyebrow: t(await getLocale(), 'page.finances.sub'),
   };
-  if (treeFor(getAppearance(), '/finances') === 'glados') return <FinancesG {...props} />;
-  return <FinancesClient {...props} />;
+  const monday = await loadMonday().catch(() => null);
+  const body = treeFor(await getAppearance(), '/finances') === 'glados' ? <FinancesG {...props} /> : <FinancesClient {...props} />;
+  return (
+    <Screen title="כסף" summary="סיכום הכסף של העסק. המספרים באים רק ממקור שמחובר באמת.">
+      <Details>
+        {monday?.finance && <MondayFinancePanel summary={monday.finance} />}
+        {body}
+      </Details>
+    </Screen>
+  );
 }
+export default FinancesPage;

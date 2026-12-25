@@ -6,6 +6,12 @@
 import { getDb } from '@/lib/data';
 import { attentionQueue, splitFunnelJourneys } from '@/lib/funnel';
 import { attioFunnelJourneys } from '@/lib/funnel-live';
+import { mondayFunnelJourneys, snapshotToJourneys } from '@/lib/funnel-monday';
+import { MondayQuotes } from '@/components/live/LivePanels';
+import { readMondaySnapshot } from '@/lib/monday-snapshot';
+import { Attention, Details, Kpi, KpiRow, Missing, Screen } from '@/components/mrk/Screen';
+import { SourceFreshness } from '@/components/mrk/SourceFreshness';
+import { redactPii } from '@/lib/pii';
 import { ghlFunnelJourneys } from '@/lib/funnel-ghl';
 import { mergeTrakyoTouches, trakyoTouches } from '@/lib/funnel-trakyo';
 import { attioStatus } from '@/lib/connectors/attio';
@@ -40,10 +46,7 @@ import { filmingMode } from '@/lib/paths';
 
 export const dynamic = 'force-dynamic';
 
-export default async function FunnelDashboardPage({
-  searchParams,
-}: {
-  searchParams?: {
+async function FunnelDashboardPage(query?: { searchParams?: {
     venture?: string;
     stage?: string;
     view?: string;
@@ -53,8 +56,40 @@ export default async function FunnelDashboardPage({
     lane?: string;
     lead?: string;
     sample?: string;
-  };
-}) {
+  } }): Promise<React.ReactNode>;
+async function FunnelDashboardPage(query: { searchParams?: Promise<{
+    venture?: string;
+    stage?: string;
+    view?: string;
+    period?: string;
+    grain?: string;
+    compare?: string;
+    lane?: string;
+    lead?: string;
+    sample?: string;
+  }> }): Promise<React.ReactNode>;
+async function FunnelDashboardPage(query?: { searchParams?: {
+    venture?: string;
+    stage?: string;
+    view?: string;
+    period?: string;
+    grain?: string;
+    compare?: string;
+    lane?: string;
+    lead?: string;
+    sample?: string;
+  } | Promise<{
+    venture?: string;
+    stage?: string;
+    view?: string;
+    period?: string;
+    grain?: string;
+    compare?: string;
+    lane?: string;
+    lead?: string;
+    sample?: string;
+  }> }): Promise<React.ReactNode> {
+  const searchParams = await query?.searchParams;
   const ventureParsed = FunnelVentureSchema.safeParse(searchParams?.venture);
   const venture = ventureParsed.success ? ventureParsed.data : undefined;
   const stageParsed = FunnelStageSchema.safeParse(searchParams?.stage);
@@ -69,12 +104,42 @@ export default async function FunnelDashboardPage({
     lead: searchParams?.lead || undefined,
   };
   const now = new Date();
+  const snap = readMondaySnapshot();
+  if (snap) {
+    const leads = snap.leads;
+    const open = leads.filter((lead) => !/won|נסגר|lost|הפסד|לא רלוונטי/i.test(lead.status));
+    return (
+      <Screen title="לידים" summary="לידים מתוך תמונת המצב שנקלטה. אין פנייה ללוח החי.">
+        <SourceFreshness ids={['monday']} />
+        <KpiRow>
+          <Kpi label="לידים" value={leads.length.toLocaleString('he-IL')} compare="בקובץ שנקלט" />
+          <Kpi label="פתוחים" value={open.length.toLocaleString('he-IL')} compare="עדיין לא נסגרו" />
+        </KpiRow>
+        {leads.length === 0 ? <Missing text="אין לידים בקובץ שנקלט." /> : null}
+        <Attention items={open.slice(0, 3).map((lead) => ({ title: redactPii(lead.name), reason: redactPii(lead.status) }))} />
+        <Details>
+          <ul className="mrk-attention">
+            {open.slice(0, 40).map((lead) => (
+              <li key={lead.id}>
+                <strong>{redactPii(lead.name)}</strong>
+                <span>
+                  {redactPii(lead.company || lead.source)} · {redactPii(lead.status)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Details>
+      </Screen>
+    );
+  }
 
   // Every live read at once (perf, SPEC 4.1 a5): the two CRM pulls, Trakyo and the four source
   // chips. Each is a cached real result (lib/swr.ts) or, on a cold server, one real call.
-  const [attioLive, ghlLive, trakyoEvents, [attio, ghl, trakyo, metaAds]] = await Promise.all([
-    attioFunnelJourneys(now),
-    ghlFunnelJourneys(now),
+  // A snapshot file replaces those pulls: no Monday token, no demo book.
+  const [attioLive, ghlLive, mondayLive, trakyoEvents, [attio, ghl, trakyo, metaAds]] = await Promise.all([
+    snap ? Promise.resolve(null) : attioFunnelJourneys(now),
+    snap ? Promise.resolve(null) : ghlFunnelJourneys(now),
+    snap ? Promise.resolve(null) : mondayFunnelJourneys(now),
     trakyoTouches(),
     Promise.all([
       cachedStatus('attio', attioStatus),
@@ -83,11 +148,12 @@ export default async function FunnelDashboardPage({
       cachedStatus('meta-ads', metaAdsStatus),
     ]),
   ]);
-  const liveJourneys = [...(attioLive?.journeys ?? []), ...(ghlLive?.journeys ?? [])];
+  const liveJourneys = [...(attioLive?.journeys ?? []), ...(ghlLive?.journeys ?? []), ...(mondayLive?.journeys ?? [])];
   const isLive = liveJourneys.length > 0;
   const liveLabel = [
     attioLive && attioLive.journeys.length > 0 ? `Attio ${attioLive.total}` : null,
     ghlLive && ghlLive.journeys.length > 0 ? `GHL ${ghlLive.total}` : null,
+    mondayLive && mondayLive.journeys.length > 0 ? `Monday ${mondayLive.journeys.length}` : null,
   ]
     .filter(Boolean)
     .join(' + ');
@@ -99,7 +165,11 @@ export default async function FunnelDashboardPage({
   let source: { kind: 'live' | 'db' | 'sample'; label: string } = isLive
     ? { kind: 'live', label: liveLabel }
     : { kind: 'db', label: 'local' };
-  const emptyDb = !isLive && all.length === 0;
+  if (snap) {
+    all = mergeTrakyoTouches(snapshotToJourneys(snap, now), trakyoEvents).filter((j) => !venture || j.venture === venture);
+    source = { kind: 'live', label: `Monday ${all.length}` };
+  }
+  const emptyDb = !snap && !isLive && all.length === 0;
   if (emptyDb && searchParams?.sample === '1') {
     // Opt-in preview on a blank install: a clearly badged sample set. The
     // default stays honest and empty.
@@ -114,7 +184,7 @@ export default async function FunnelDashboardPage({
   // badged ?sample=1 preview and Filming, whose journeys carry their own fixture first touches.
   const trakyoSetup = setupHrefFor('trakyo');
   const trakyoKeyed = Boolean(trakyoKey());
-  const fixture = source.kind === 'sample' || filmingMode();
+  const fixture = !snap && (source.kind === 'sample' || filmingMode());
   const channels: ChannelsCard =
     trakyoKeyed || fixture
       ? { state: 'ready', sample: fixture, analytics: channelAnalytics([...active, ...archived]), setupHref: trakyoSetup }
@@ -142,8 +212,14 @@ export default async function FunnelDashboardPage({
     // Filming: the studio route answers a badged empty workspace (app/api/trakyo/links), never a live call.
     trakyo: { configured: trakyoKeyed || filmingMode(), setupHref: trakyoSetup },
   };
-  if (treeFor(getAppearance(), '/funnel') === 'glados') return <FunnelDashboardG {...props} />;
-  return <FunnelDashboard {...props} />;
+  const body = treeFor(await getAppearance(), '/funnel') === 'glados' ? <FunnelDashboardG {...props} /> : <FunnelDashboard {...props} />;
+  const quotes = mondayLive?.quotes ?? [];
+  return (
+    <>
+      {quotes.length > 0 && <MondayQuotes quotes={quotes} limit={200} />}
+      {body}
+    </>
+  );
 }
 
 /** Source chip: connected chips show the detail; down chips link to their connect flow. */
@@ -156,3 +232,4 @@ function pick(status: { id: string; name: string; state: string; detail: string 
     href: setupHrefFor(status.id),
   };
 }
+export default FunnelDashboardPage;

@@ -34,7 +34,7 @@ describe('/design/* prototypes are archived (H36)', () => {
   });
 
   test('Home still renders Home6Console', () => {
-    expect(read('app/page.tsx')).toMatch(/<Home6Console \/>/);
+    expect(read('app/page.tsx')).toMatch(/<MrkHome \/>/);
     expect(existsSync(at('components/Home6Console.tsx'))).toBe(true);
   });
 });

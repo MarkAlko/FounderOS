@@ -7,18 +7,18 @@ import { realAgents } from '@/lib/agents/real';
 
 describe('screenTitleFor', () => {
   test('maps known routes to their nav labels, query strings included', () => {
-    expect(screenTitleFor('/funnel')).toBe('Funnel');
-    expect(screenTitleFor('/funnel?venture=acme&stage=nurtured')).toBe('Funnel');
-    expect(screenTitleFor('/')).toBe('Home');
-    expect(screenTitleFor('/brain')).toBe('Optimal Engine');
+    expect(screenTitleFor('/funnel')).toBe('לידים');
+    expect(screenTitleFor('/funnel?venture=acme&stage=nurtured')).toBe('לידים');
+    expect(screenTitleFor('/')).toBe('ראשי');
+    expect(screenTitleFor('/brain')).toBe('/brain');
   });
 
   test('nav relabels and palette-only views read their own names (S12 FR-9, FR-13, AC12.13)', () => {
-    expect(screenTitleFor('/database')).toBe('Brain Files');
-    expect(screenTitleFor('/org')).toBe('Org Chart');
-    expect(screenTitleFor('/social/beehiiv')).toBe('Social');
-    expect(screenTitleFor('/agents/setup/crm-pulse')).toBe('Agents');
-    expect(screenTitleFor('/creative-engine?engine=runs')).toBe('Creative Engine');
+    expect(screenTitleFor('/database')).toBe('/database');
+    expect(screenTitleFor('/org')).toBe('/org');
+    expect(screenTitleFor('/social/beehiiv')).toBe('/social/beehiiv');
+    expect(screenTitleFor('/agents/setup/crm-pulse')).toBe('/agents/setup/crm-pulse');
+    expect(screenTitleFor('/creative-engine?engine=runs')).toBe('/creative-engine');
   });
 
   test('unknown paths fall back to the raw path', () => {

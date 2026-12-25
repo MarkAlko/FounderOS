@@ -44,7 +44,7 @@ export function filterCommands(commands: Command[], query: string): Command[] {
 export function viewCommands(): Command[] {
   return [...NAV_ITEMS, ...NAV_EXTRA].map((item) => {
     const group = groupOf(item.href)?.title;
-    const slug = item.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const slug = item.href === '/' ? 'home' : item.href.replace(/^\//, '').replace(/\//g, '-');
     return {
       id: `nav-${slug}`,
       label: item.label,
